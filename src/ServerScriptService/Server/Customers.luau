@@ -4,7 +4,9 @@ local Players = game:GetService("Players")
 local Prompts = game:GetService("ProximityPromptService")
 local TweenService = game:GetService("TweenService")
 local RS = game:GetService("ReplicatedStorage")
-local CC = require(RS:WaitForChild("GameConfig")).Customers
+local Config = require(RS:WaitForChild("GameConfig"))
+local CC, Crew = Config.Customers, Config.Crew
+local rng = Random.new()
 local FishLogic = require(RS:WaitForChild("FishLogic"))
 local FishModels = require(RS:WaitForChild("FishModels"))
 local Net = require(script.Parent:WaitForChild("Net"))
@@ -17,7 +19,8 @@ local leaving = setmetatable({}, {__mode = "k"})
 local started = false
 
 local function capacity(d)
-	return if d.buttons.Kit_Shelf then CC.ShelfSize else CC.StandSize
+	local base = if d.buttons.Kit_Shelf then CC.ShelfSize else CC.StandSize
+	return base + (if d.buttons.CrewCrate then Crew.ExtraCapacity else 0)
 end
 
 local function standRate(d)
@@ -117,7 +120,12 @@ end
 
 local function forget(player)
 	local s = sessions[player]
-	if s then clearTrips(s) end
+	if s then
+		clearTrips(s)
+		if s.plot:GetAttribute("OwnerId")==player.UserId or s.plot:GetAttribute("OwnerId")==0 then
+			s.plot:SetAttribute("CrewActive",false)
+		end
+	end
 	sessions[player] = nil
 end
 
@@ -180,11 +188,48 @@ local function toggle(prompt, player)
 	display(s.data, s.stand, s)
 end
 
+-- Visuals share the same epoch. No client calls can create or accelerate batches.
+local function crewStep(player,s,d)
+	local plot = s.plot
+	if not d.buttons.CrewHire or not d.buttons.Kit_Pier then
+		if s.start then plot:SetAttribute("CrewActive",false) s.start=nil end
+		return
+	end
+	local now=workspace:GetServerTimeNow()
+	if not s.start then
+		s.start, s.trip = now, 0
+		plot:SetAttribute("CrewCycle",Crew.Cycle)
+		plot:SetAttribute("CrewStart",now)
+		plot:SetAttribute("CrewActive",true)
+	end
+	local trip=math.floor((now-s.start)/Crew.Cycle)
+	if trip<=s.trip then return end
+	s.trip=trip
+	-- Reserve space for hand-caught fish. A full line skips deliveries.
+	local batch=if d.buttons.CrewCrate then Crew.LargeBatch else Crew.Batch
+	local count=math.min(batch, capacity(d)-Crew.Reserve-#d.stall)
+	if count<=0 then return end
+	-- Common and uncommon market stock only, one chart behind the player.
+	local best=Data.BestWaterIndex(player)
+	local water=Config.Waters[1]
+	for i=best-1,2,-1 do
+		if Data.IsWaterUnlocked(player,Config.Waters[i].Id) then water=Config.Waters[i] break end
+	end
+	for _=1,count do
+		local slot = rng:NextInteger(1, if rng:NextNumber()<0.3 then 4 else 2)
+		local def = water.Fish[slot]
+		table.insert(d.stall,{f=FishLogic.Key(water.Id,slot),w=FishLogic.RollWeight(def,rng)})
+	end
+	display(d,s.stand,s)
+	Data.Changed(player)
+end
+
 local function step(player)
 	local s = sync(player)
 	if not s or not s.intake or not s.outlet or not s.intake:IsA("BasePart")
 		or not s.outlet:IsA("BasePart") then return end
 	local d, trips = s.data, s.trips
+	crewStep(player,s,d)
 	local now = os.clock()
 	-- No yielding between ownership validation and debit/credit.
 	local head = trips[1]

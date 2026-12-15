@@ -349,7 +349,7 @@ local function buildPiece(player: Player, buttonId: string, animate: boolean)
 						end
 					end
 				end
-				piece:PivotTo(piece:GetPivot() + Vector3.new(0,20.25*TycoonBuilder.HouseScale,0))
+				piece:PivotTo(piece:GetPivot() + Vector3.new(0,18,0))
 			end
 		end
 		for _,key in {"Kit_Gable","Kit_RoofLeft","Kit_RoofRight","Kit_Chimney","Kit_FishSign"} do

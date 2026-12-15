@@ -543,7 +543,20 @@ GameConfig.Sounds = {
 	Blaster = "rbxassetid://96160724494413",
 }
 
--- Customers who walk up to your Sell Stand and buy the fish you put on it
+-- Workers supply the line independently of personal collection and rod rolls.
+GameConfig.Crew = {Cycle=12, Batch=4, LargeBatch=8, ExtraCapacity=20, Reserve=10}
+GameConfig.IndexBonus = 0.1
+function GameConfig.CompletedWaters(index: {[string]:number}): number
+	local total = 0
+	for _,water in GameConfig.Waters do
+		local full = true
+		for slot in water.Fish do
+			if not index[water.Id.."_"..slot] then full = false break end
+		end
+		if full then total += 1 end
+	end
+	return total
+end
 GameConfig.Customers = {
 	RackMultiplier = 1.2,
 	PriceBonus = 1.25, -- customers pay 25% more than the Fish Shop
@@ -716,7 +729,7 @@ end
 
 -- Only the foundation and fishing business advance tiers. Home upgrades stay available.
 function GameConfig.IsOptional(id: string): boolean
-	return id:sub(1,4)=="Belt" or id:sub(1,4) == "Kit_" and id ~= "Kit_Deck" and id ~= "Kit_Pier" and id ~= "Kit_Stairs"
+	return id=="CrewHire" or id=="CrewCrate" or id:sub(1,4)=="Belt" or id:sub(1,4) == "Kit_" and id ~= "Kit_Deck" and id ~= "Kit_Pier" and id ~= "Kit_Stairs"
 end
 for _, piece in KIT_BUTTON_DEFS do piece.Core = not GameConfig.IsOptional(piece.Id) end
 GameConfig.BusinessGoals = {"ClearDebris","Kit_Deck","Kit_Stairs","Kit_Pier","SellStand","BeltMotor","BeltIce","Kit_Counter","Rod_Wooden","Rod_Bamboo","Chart_River"}
@@ -736,12 +749,14 @@ function GameConfig.VisibleButtons(bought: {[string]: boolean}, rebirths: number
 		end
 	end
 	table.sort(choices,function(a,b) return a.Cost < b.Cost or (a.Cost == b.Cost and a.Id < b.Id) end)
+	if not bought.CrewHire then table.insert(out, GameConfig.ButtonById.CrewHire) end
 	for _,id in {"BeltMotor","BeltIce","BeltAuto"} do
 		if not bought[id] then
 			if id~="BeltAuto" or bought.Kit_Counter then table.insert(out,GameConfig.ButtonById[id]) end
 			break
 		end
 	end
+	if bought.CrewHire and not bought.CrewCrate then table.insert(out,GameConfig.ButtonById.CrewCrate) end
 	if choices[1] then table.insert(out,choices[1]) end
 	-- Each structural step needs the preceding work, including all walls before roof work.
 	local shell = {"WallFront","WallLeft","WallBack","WallRight","Door","Gable","RoofLeft","RoofRight","PorchRoof"}
@@ -839,6 +854,8 @@ end
 
 -- Kept outside the original migration list so legacy saves still build in order.
 for _,offer in {
+	{Id="CrewHire",Name="Hire Dock Crew",Cost=25,Desc="4 fish delivered every 12s",Kind="Piece",Tier=1},
+	{Id="CrewCrate",Name="Cargo Crates",Cost=80,Desc="8 fish per trip +20 storage",Kind="Piece",Tier=1},
 	{Id="BeltMotor",Name="Turbo Motor",Cost=35,Desc="Feed twice as fast",Kind="Piece",Tier=1},
 	{Id="BeltIce",Name="Ice Tunnel",Cost=115,Desc="+25% fresh fish value",Kind="Piece",Tier=1},
 	{Id="BeltAuto",Name="Auto Loader",Cost=600,Desc="Toggle automatic loading",Kind="Piece",Tier=1},

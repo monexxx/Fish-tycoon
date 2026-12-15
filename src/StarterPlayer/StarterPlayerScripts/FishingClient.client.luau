@@ -279,6 +279,8 @@ task.spawn(function()
 		guidedTarget=nil
 		guide.Parent=nil
 		hint.Visible=false
+		local hud = screen.Parent and screen.Parent:FindFirstChild("GameUI")
+		if hud and hud:GetAttribute("PanelOpen") then continue end
 		if not profile or (profile.plot or 0)==0 or state~="idle" or CatchCinematic.Busy() then continue end
 		if (profile.caught or 0)>0 then
 			if profile.caught==1 and #profile.backpack>0 and profile.buttons.SellStand then

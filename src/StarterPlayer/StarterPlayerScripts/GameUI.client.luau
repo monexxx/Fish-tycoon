@@ -78,7 +78,7 @@ end
 local function offerName(def: any): string
 	return names[def.Id] or conveyorText(def.Name)
 end
-local route = {"ClearDebris","Kit_Deck","Kit_Stairs","Kit_Pier","SellStand"}
+local route = {"ClearDebris","Kit_Deck","Kit_Stairs","Kit_Pier","SellStand","CrewHire","CrewCrate"}
 local firstLoad = false
 local function nextOffer(d: any): string?
 	for _,id in route do
@@ -165,6 +165,7 @@ local function closePanels()
 		end
 	end
 	openName = nil
+	screen:SetAttribute("PanelOpen",false)
 	onPanelState()
 end
 
@@ -179,6 +180,7 @@ local function openPanel(name: string)
 	end
 	closePanels()
 	openName = name
+	screen:SetAttribute("PanelOpen",true)
 	onPanelState()
 	if refreshers[name] then
 		refreshers[name]()
@@ -253,15 +255,18 @@ fishIcon.Position=UDim2.fromOffset(46,-6)
 fishIcon.Parent=bagBar
 local bagLabel=UIKit.Label(bagBar,"",{Position=UDim2.fromOffset(104,8),Size=UDim2.fromOffset(94,35)})
 local bubbles={}
-local function refreshTrail(count:number,size:number,queued:number,hasBelt:boolean)
+local function refreshTrail(count:number,size:number,queued:number,hasBelt:boolean,crew:boolean)
 	local extra=if hasBelt then "Queue "..tostring(queued) elseif count>=size then "FULL" else ""
+	if hasBelt and crew then
+		extra = "Crew ON\n" .. extra
+	end
 	bagLabel.TextColor3=if count>=size then rgb(255,172,111) else Color3.new(1,1,1)
 
 	bagLabel.Text=string.format("%d / %d",count,size)
 	local shift=if extra=="" then 0 else -42
 	fishIcon.Position=UDim2.fromOffset(46+shift,-6)
 	bagLabel.Position=UDim2.fromOffset(104+shift,8)
-	local note=bagBar:FindFirstChild("Status") or UIKit.Label(bagBar,"",{Name="Status",Position=UDim2.fromOffset(160,13),Size=UDim2.fromOffset(92,24)})
+	local note=bagBar:FindFirstChild("Status") or UIKit.Label(bagBar,"",{Name="Status",Position=UDim2.fromOffset(160,6),Size=UDim2.fromOffset(92,38),TextScaled=true})
 	note.Text=extra
 	note.TextColor3=if count>=size then rgb(255,156,109) else rgb(135,232,255)
 	local pitch=240/math.max(1,size)
@@ -596,7 +601,9 @@ do
 			table.insert(parts, key .. string.format("%.2f", w))
 		end
 		table.sort(parts)
-		info.Text = string.format("📖 Discovered %d / %d fish  •  %d caught in total", found, #GameConfig.Waters * 8, d.caught)
+		local complete = GameConfig.CompletedWaters(d.index)
+		local percent = GameConfig.IndexBonus * 100
+		info.Text = string.format("📖 %d/%d fish  •  %d/%d waters  •  +%.0f%% permanent rod luck", found, #GameConfig.Waters * 8, complete, #GameConfig.Waters, complete * percent)
 		local sig = table.concat(parts, ",")
 		if sig == lastSig then
 			return
@@ -604,7 +611,13 @@ do
 		lastSig = sig
 		UIKit.Clear(scroller)
 		for wi, w in GameConfig.Waters do
-			UIKit.Label(scroller, w.Emoji .. " " .. w.Name, { LayoutOrder = wi * 10, Size = UDim2.new(1, -12, 0, 28), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 13 })
+			local collected = 0
+			for slot = 1, 8 do
+				if d.index[FishLogic.Key(w.Id, slot)] ~= nil then collected += 1 end
+			end
+			local benefit = if collected == 8 then "✅ +%.0f%% rod luck earned" else "Catch all 8 for +%.0f%% rod luck"
+			local heading = string.format("%s %s  %d/8  •  ", w.Emoji, w.Name, collected) .. string.format(benefit, percent)
+			UIKit.Label(scroller, heading, { LayoutOrder = wi * 10, Size = UDim2.new(1, -12, 0, 28), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 13 })
 			local rowFrame = UIKit.Frame(scroller, { LayoutOrder = wi * 10 + 1, Size = UDim2.new(1, -12, 0, 104), BackgroundTransparency = 1, ZIndex = 13 })
 			local g = Instance.new("UIGridLayout")
 			g.CellSize = UDim2.fromOffset(72, 100)
@@ -954,7 +967,10 @@ effectEvent.OnClientEvent:Connect(function(kind: string, arg: any)
 		local def = GameConfig.ButtonById[arg]
 		if arg == "SellStand" then
 			firstLoad = true
-			toast("Conveyor ready! Catch a fish, then load it at the dock end on the right wing.", "success")
+			toast("Conveyor ready! Load fish at the dock or hire crew for $25.", "success")
+		elseif arg == "CrewHire" then
+			firstLoad = false
+			toast("Crew fishing automatically! Crew Crate available for $80.", "success")
 		elseif arg == "BeltAuto" then
 			toast("Auto Feed unlocked • Turn it on when you want it", "success")
 		elseif def then
@@ -1032,7 +1048,7 @@ task.spawn(function()
 				end
 				local price = tag:FindFirstChild("Price") :: TextLabel
 				local ready = d.money >= def.Cost
-				local selected = id == nextId and (not firstLoad or not d.buttons.SellStand)
+				local selected = id == nextId and (ready or not firstLoad or not d.buttons.SellStand)
 				tag.MaxDistance = if selected then 185 else 52
 				tag.Size = UDim2.fromOffset(168,72)
 				tag.StudsOffsetWorldSpace = Vector3.new(0,if selected then 8 else 5,0)
@@ -1061,10 +1077,11 @@ local function refreshHud()
 	local count, size = #d.backpack, d.backpackSize
 	local queued = tonumber(d.stall) or 0
 	local hasBelt = d.buttons.SellStand == true
-	if queued > 0 or d.autoFeed == true then
+	local crew = d.buttons.CrewHire == true
+	if queued > 0 or d.autoFeed == true or crew then
 		firstLoad = false
 	end
-	refreshTrail(count,size,queued,hasBelt)
+	refreshTrail(count,size,queued,hasBelt,crew)
 	badges.Backpack.Visible = count >= size
 	badges.Rebirth.Visible = GameConfig.RebirthReady(d.buttons)
 	-- next goal
@@ -1072,7 +1089,9 @@ local function refreshHud()
 	local b = nextId and GameConfig.ButtonById[nextId]
 	if d.plot == 0 then
 		goal.Text = "Walk onto a free 128 × 128 plot to claim it"
-	elseif hasBelt and (firstLoad or count >= size or (count > 0 and b and d.money < b.Cost)) and not d.autoFeed then
+	elseif hasBelt and nextId == "CrewHire" and b and d.money < b.Cost then
+		goal.Text = if count == 0 then "Catch and load fish • Hire crew for $25" else "Load fish at the right dock • Hire crew for $25"
+	elseif hasBelt and nextId ~= "CrewHire" and nextId ~= "CrewCrate" and (firstLoad or count >= size or (count > 0 and not crew and b and d.money < b.Cost)) and not d.autoFeed then
 		goal.Text = if count == 0 then "Catch a fish at the pier • Then load the conveyor" else "Load the conveyor • Dock end, right workshop wing"
 	elseif b then
 		local ready = d.money >= b.Cost

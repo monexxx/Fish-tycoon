@@ -390,8 +390,10 @@ local function catchFish(player: Player, s: Session)
 		return
 	end
 	table.insert(d.backpack, { f = key, w = s.weight })
-	local isNew = d.index[key] == nil
-	if isNew or s.weight > d.index[key] then
+	-- Admin grants still go into the bag but cannot unlock permanent luck.
+	local isNew = s.id ~= "admin" and d.index[key] == nil
+	local before = if isNew then GameConfig.CompletedWaters(d.index) else 0
+	if s.id ~= "admin" and (isNew or s.weight > d.index[key]) then
 		d.index[key] = s.weight
 	end
 	d.caught += 1
@@ -401,6 +403,10 @@ local function catchFish(player: Player, s: Session)
 	end
 	local value = math.floor(FishLogic.BaseValue(key, s.weight) * Data.MoneyMult(player))
 	Net.Events.Fishing:FireClient(player, "Caught", { id = s.id, key = key, weight = s.weight, value = value, isNew = isNew })
+	if isNew and GameConfig.CompletedWaters(d.index) > before then
+		local water = GameConfig.WaterById[s.waterId]
+		Net.Toast(player, string.format("🏆 %s 8/8! +%.0f%% permanent rod luck", water.Name, GameConfig.IndexBonus * 100), "success")
+	end
 	-- visual only: every other client shows the hold-up pose on this player's character
 	Net.Events.ShowCatch:FireAllClients(player, key, s.weight)
 	if info.Tier >= 5 then
