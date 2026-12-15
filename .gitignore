@@ -1,0 +1,5 @@
+.env*
+*.blend1
+*.rbxl.lock
+*.rbxlx.lock
+.DS_Store

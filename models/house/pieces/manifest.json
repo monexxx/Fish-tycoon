@@ -1,0 +1,908 @@
+{
+ "units": "studs",
+ "origin": "shack footprint centre, ground (deck top) level; all pieces share it - place every piece at the same CFrame",
+ "axes": "Roblox: Y up, front -Z",
+ "notes": [
+  "Cabin stage keeps Shack_Deck/Stairs/Railings, all interior props (Rug, Counter, Shelf, ShipWheel, Barrels, WallDecor) and the Dock pieces; it replaces Shack_Wall*, Door, Windows, Roof, PorchRoof, Chimney, Lanterns, FishSign with Cabin_* pieces.",
+  "Dock pieces are baked to the shared origin (old DockPlanks.glb had its own origin 15 studs in front)."
+ ],
+ "buildOrder": [
+  "Ruins",
+  "Shack_Deck",
+  "Shack_Stairs",
+  "Shack_Railings",
+  "Dock_Pier",
+  "Dock_Railings",
+  "Shack_WallBack",
+  "Shack_WallLeft",
+  "Shack_WallRight",
+  "Shack_WallFront",
+  "Shack_Door",
+  "Shack_Windows",
+  "Shack_Roof",
+  "Shack_PorchRoof",
+  "Shack_Chimney",
+  "Shack_Rug",
+  "Shack_Counter",
+  "Shack_Shelf",
+  "Shack_ShipWheel",
+  "Shack_Barrels",
+  "Shack_WallDecor",
+  "Shack_Lanterns",
+  "Shack_FishSign",
+  "Dock_Lights",
+  "Dock_LifeRing",
+  "Cabin_DeckExtension",
+  "Cabin_Floor1Walls",
+  "Cabin_Door",
+  "Cabin_Floor2Walls",
+  "Cabin_Balcony",
+  "Cabin_OutsideStairs",
+  "Cabin_Windows",
+  "Cabin_Roof",
+  "Cabin_Chimney",
+  "Cabin_Awning",
+  "Cabin_FlowerBoxes",
+  "Cabin_DeckProps",
+  "Cabin_Lanterns",
+  "Cabin_FishSign"
+ ],
+ "pieces": [
+  {
+   "id": "Ruins",
+   "file": "Ruins.glb",
+   "tris": 2448,
+   "bboxMin": [
+    -17.3,
+    -0.17,
+    -5.81
+   ],
+   "bboxMax": [
+    18.56,
+    12.0,
+    15.3
+   ],
+   "stage": "ruins",
+   "buildOrder": 1,
+   "colourKeys": [
+    "Ash",
+    "BurntWood",
+    "Charred",
+    "Ember",
+    "RoofBurnt",
+    "StoneSoot"
+   ]
+  },
+  {
+   "id": "Shack_Deck",
+   "file": "Shack_Deck.glb",
+   "tris": 588,
+   "bboxMin": [
+    -20.6,
+    -5.0,
+    -15.3
+   ],
+   "bboxMax": [
+    20.6,
+    0.5,
+    15.3
+   ],
+   "stage": "shack",
+   "buildOrder": 2,
+   "colourKeys": [
+    "Wood",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Shack_Stairs",
+   "file": "Shack_Stairs.glb",
+   "tris": 48,
+   "bboxMin": [
+    -20.0,
+    -0.55,
+    -18.0
+   ],
+   "bboxMax": [
+    20.0,
+    0.2,
+    -15.3
+   ],
+   "stage": "shack",
+   "buildOrder": 3,
+   "colourKeys": [
+    "Wood",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Shack_Railings",
+   "file": "Shack_Railings.glb",
+   "tris": 1296,
+   "bboxMin": [
+    -20.1,
+    0.5,
+    -15.3
+   ],
+   "bboxMax": [
+    20.1,
+    3.9,
+    15.1
+   ],
+   "stage": "shack",
+   "buildOrder": 4,
+   "colourKeys": [
+    "Rope",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Dock_Pier",
+   "file": "Dock_Pier.glb",
+   "tris": 972,
+   "bboxMin": [
+    -5.55,
+    -6.0,
+    -67.05
+   ],
+   "bboxMax": [
+    5.55,
+    5.4,
+    -15.0
+   ],
+   "stage": "dock",
+   "buildOrder": 5,
+   "colourKeys": [
+    "Wood",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Dock_Railings",
+   "file": "Dock_Railings.glb",
+   "tris": 720,
+   "bboxMin": [
+    -5.65,
+    2.46,
+    -67.15
+   ],
+   "bboxMax": [
+    5.79,
+    3.9,
+    -15.25
+   ],
+   "stage": "dock",
+   "buildOrder": 6,
+   "colourKeys": [
+    "Rope",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Shack_WallBack",
+   "file": "Shack_WallBack.glb",
+   "tris": 396,
+   "bboxMin": [
+    -17.3,
+    0.5,
+    14.1
+   ],
+   "bboxMax": [
+    17.3,
+    24.82,
+    15.3
+   ],
+   "stage": "shack",
+   "buildOrder": 7,
+   "colourKeys": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Shack_WallLeft",
+   "file": "Shack_WallLeft.glb",
+   "tris": 276,
+   "bboxMin": [
+    -17.3,
+    0.5,
+    -5.0
+   ],
+   "bboxMax": [
+    -16.1,
+    14.97,
+    14.7
+   ],
+   "stage": "shack",
+   "buildOrder": 8,
+   "colourKeys": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Shack_WallRight",
+   "file": "Shack_WallRight.glb",
+   "tris": 276,
+   "bboxMin": [
+    16.1,
+    0.5,
+    -5.0
+   ],
+   "bboxMax": [
+    17.3,
+    14.97,
+    14.7
+   ],
+   "stage": "shack",
+   "buildOrder": 9,
+   "colourKeys": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Shack_WallFront",
+   "file": "Shack_WallFront.glb",
+   "tris": 588,
+   "bboxMin": [
+    -17.3,
+    0.5,
+    -5.9
+   ],
+   "bboxMax": [
+    17.3,
+    24.82,
+    -4.4
+   ],
+   "stage": "shack",
+   "buildOrder": 10,
+   "colourKeys": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Shack_Door",
+   "file": "Shack_Door.glb",
+   "tris": 72,
+   "bboxMin": [
+    -3.25,
+    0.6,
+    -4.6
+   ],
+   "bboxMax": [
+    3.25,
+    9.6,
+    -1.5
+   ],
+   "stage": "shack",
+   "buildOrder": 11,
+   "colourKeys": [
+    "Glass",
+    "TrimBlue",
+    "Wood"
+   ]
+  },
+  {
+   "id": "Shack_Windows",
+   "file": "Shack_Windows.glb",
+   "tris": 756,
+   "bboxMin": [
+    -17.2,
+    3.7,
+    -5.9
+   ],
+   "bboxMax": [
+    17.6,
+    19.25,
+    15.2
+   ],
+   "stage": "shack",
+   "buildOrder": 12,
+   "colourKeys": [
+    "GlassGlow",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Shack_Roof",
+   "file": "Shack_Roof.glb",
+   "tris": 3120,
+   "bboxMin": [
+    -19.19,
+    12.48,
+    -7.0
+   ],
+   "bboxMax": [
+    19.19,
+    26.27,
+    16.65
+   ],
+   "stage": "shack",
+   "buildOrder": 13,
+   "colourKeys": [
+    "RoofBlue",
+    "RoofBlueDark",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Shack_PorchRoof",
+   "file": "Shack_PorchRoof.glb",
+   "tris": 1524,
+   "bboxMin": [
+    -20.4,
+    0.5,
+    -15.8
+   ],
+   "bboxMax": [
+    20.4,
+    13.58,
+    -4.98
+   ],
+   "stage": "shack",
+   "buildOrder": 14,
+   "colourKeys": [
+    "RoofBlue",
+    "RoofBlueDark",
+    "WoodDark",
+    "WoodDark.001"
+   ]
+  },
+  {
+   "id": "Shack_Chimney",
+   "file": "Shack_Chimney.glb",
+   "tris": 36,
+   "bboxMin": [
+    8.6,
+    13.5,
+    7.6
+   ],
+   "bboxMax": [
+    11.4,
+    29.0,
+    10.4
+   ],
+   "stage": "shack",
+   "buildOrder": 15,
+   "colourKeys": [
+    "Metal",
+    "Stone"
+   ]
+  },
+  {
+   "id": "Shack_Rug",
+   "file": "Shack_Rug.glb",
+   "tris": 85,
+   "bboxMin": [
+    -6.5,
+    0.5,
+    -0.5
+   ],
+   "bboxMax": [
+    6.5,
+    0.67,
+    7.0
+   ],
+   "stage": "shack",
+   "buildOrder": 16,
+   "colourKeys": [
+    "TrimBlue",
+    "White"
+   ]
+  },
+  {
+   "id": "Shack_Counter",
+   "file": "Shack_Counter.glb",
+   "tris": 96,
+   "bboxMin": [
+    -13.3,
+    0.5,
+    8.2
+   ],
+   "bboxMax": [
+    -3.7,
+    6.47,
+    10.8
+   ],
+   "stage": "shack",
+   "buildOrder": 17,
+   "colourKeys": [
+    "Metal",
+    "TrimBlue",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Shack_Shelf",
+   "file": "Shack_Shelf.glb",
+   "tris": 356,
+   "bboxMin": [
+    4.55,
+    0.5,
+    13.0
+   ],
+   "bboxMax": [
+    13.45,
+    10.92,
+    14.3
+   ],
+   "stage": "shack",
+   "buildOrder": 18,
+   "colourKeys": [
+    "FishBlue",
+    "Red",
+    "TrimBlue",
+    "White",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Shack_ShipWheel",
+   "file": "Shack_ShipWheel.glb",
+   "tris": 252,
+   "bboxMin": [
+    -16.27,
+    5.59,
+    1.09
+   ],
+   "bboxMax": [
+    -15.65,
+    11.41,
+    6.91
+   ],
+   "stage": "shack",
+   "buildOrder": 19,
+   "colourKeys": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Shack_Barrels",
+   "file": "Shack_Barrels.glb",
+   "tris": 592,
+   "bboxMin": [
+    -15.02,
+    0.48,
+    -9.04
+   ],
+   "bboxMax": [
+    16.92,
+    4.01,
+    13.5
+   ],
+   "stage": "shack",
+   "buildOrder": 20,
+   "colourKeys": [
+    "Leaf",
+    "Metal",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Shack_WallDecor",
+   "file": "Shack_WallDecor.glb",
+   "tris": 192,
+   "bboxMin": [
+    -16.04,
+    6.07,
+    -6.17
+   ],
+   "bboxMax": [
+    16.02,
+    11.6,
+    -5.72
+   ],
+   "stage": "shack",
+   "buildOrder": 21,
+   "colourKeys": [
+    "Red",
+    "Rope",
+    "White"
+   ]
+  },
+  {
+   "id": "Shack_Lanterns",
+   "file": "Shack_Lanterns.glb",
+   "tris": 696,
+   "bboxMin": [
+    -20.19,
+    6.95,
+    -16.64
+   ],
+   "bboxMax": [
+    20.19,
+    23.96,
+    -5.6
+   ],
+   "stage": "shack",
+   "buildOrder": 22,
+   "colourKeys": [
+    "Lantern",
+    "Lantern.001",
+    "Metal",
+    "Metal.001",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Shack_FishSign",
+   "file": "Shack_FishSign.glb",
+   "tris": 364,
+   "bboxMin": [
+    -7.28,
+    15.65,
+    -7.52
+   ],
+   "bboxMax": [
+    6.5,
+    23.19,
+    -6.88
+   ],
+   "stage": "shack",
+   "buildOrder": 23,
+   "colourKeys": [
+    "Black",
+    "FishBlue",
+    "White"
+   ]
+  },
+  {
+   "id": "Dock_Lights",
+   "file": "Dock_Lights.glb",
+   "tris": 960,
+   "bboxMin": [
+    -5.73,
+    5.37,
+    -65.63
+   ],
+   "bboxMax": [
+    5.73,
+    7.3,
+    -24.37
+   ],
+   "stage": "dock",
+   "buildOrder": 24,
+   "colourKeys": [
+    "Lantern",
+    "Metal"
+   ]
+  },
+  {
+   "id": "Dock_LifeRing",
+   "file": "Dock_LifeRing.glb",
+   "tris": 96,
+   "bboxMin": [
+    5.55,
+    0.65,
+    -41.25
+   ],
+   "bboxMax": [
+    5.95,
+    3.15,
+    -38.75
+   ],
+   "stage": "dock",
+   "buildOrder": 25,
+   "colourKeys": [
+    "Red",
+    "White"
+   ]
+  },
+  {
+   "id": "Cabin_DeckExtension",
+   "file": "Cabin_DeckExtension.glb",
+   "tris": 1920,
+   "bboxMin": [
+    -26.1,
+    -5.0,
+    -15.1
+   ],
+   "bboxMax": [
+    26.1,
+    6.2,
+    24.1
+   ],
+   "stage": "cabin",
+   "buildOrder": 26,
+   "colourKeys": [
+    "Rope",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_Floor1Walls",
+   "file": "Cabin_Floor1Walls.glb",
+   "tris": 1692,
+   "bboxMin": [
+    -17.3,
+    0.5,
+    -12.0
+   ],
+   "bboxMax": [
+    25.8,
+    28.2,
+    15.3
+   ],
+   "stage": "cabin",
+   "buildOrder": 27,
+   "colourKeys": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_Door",
+   "file": "Cabin_Door.glb",
+   "tris": 24,
+   "bboxMin": [
+    -3.1,
+    0.6,
+    -4.6
+   ],
+   "bboxMax": [
+    3.1,
+    9.6,
+    -1.5
+   ],
+   "stage": "cabin",
+   "buildOrder": 28,
+   "colourKeys": [
+    "Wood"
+   ]
+  },
+  {
+   "id": "Cabin_Floor2Walls",
+   "file": "Cabin_Floor2Walls.glb",
+   "tris": 1224,
+   "bboxMin": [
+    -17.3,
+    16.03,
+    -5.5
+   ],
+   "bboxMax": [
+    17.3,
+    37.82,
+    15.3
+   ],
+   "stage": "cabin",
+   "buildOrder": 29,
+   "colourKeys": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_Balcony",
+   "file": "Cabin_Balcony.glb",
+   "tris": 1008,
+   "bboxMin": [
+    -26.0,
+    0.5,
+    -12.72
+   ],
+   "bboxMax": [
+    17.3,
+    35.0,
+    -4.9
+   ],
+   "stage": "cabin",
+   "buildOrder": 30,
+   "colourKeys": [
+    "Rope",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_OutsideStairs",
+   "file": "Cabin_OutsideStairs.glb",
+   "tris": 360,
+   "bboxMin": [
+    -25.17,
+    -0.08,
+    -5.32
+   ],
+   "bboxMax": [
+    -20.37,
+    19.33,
+    13.87
+   ],
+   "stage": "cabin",
+   "buildOrder": 31,
+   "colourKeys": [
+    "Rope",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_Windows",
+   "file": "Cabin_Windows.glb",
+   "tris": 1284,
+   "bboxMin": [
+    -17.2,
+    3.7,
+    -5.9
+   ],
+   "bboxMax": [
+    26.1,
+    24.05,
+    15.2
+   ],
+   "stage": "cabin",
+   "buildOrder": 32,
+   "colourKeys": [
+    "GlassGlow",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_Roof",
+   "file": "Cabin_Roof.glb",
+   "tris": 2964,
+   "bboxMin": [
+    -19.19,
+    5.7,
+    -6.95
+   ],
+   "bboxMax": [
+    26.5,
+    39.34,
+    16.65
+   ],
+   "stage": "cabin",
+   "buildOrder": 33,
+   "colourKeys": [
+    "RoofBlue",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_Chimney",
+   "file": "Cabin_Chimney.glb",
+   "tris": 36,
+   "bboxMin": [
+    8.1,
+    27.0,
+    7.1
+   ],
+   "bboxMax": [
+    11.9,
+    43.4,
+    10.9
+   ],
+   "stage": "cabin",
+   "buildOrder": 34,
+   "colourKeys": [
+    "Stone",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_Awning",
+   "file": "Cabin_Awning.glb",
+   "tris": 656,
+   "bboxMin": [
+    16.38,
+    -5.0,
+    -10.15
+   ],
+   "bboxMax": [
+    26.0,
+    28.71,
+    -4.2
+   ],
+   "stage": "cabin",
+   "buildOrder": 35,
+   "colourKeys": [
+    "FishBlue",
+    "RoofBlue",
+    "White",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_FlowerBoxes",
+   "file": "Cabin_FlowerBoxes.glb",
+   "tris": 672,
+   "bboxMin": [
+    -16.7,
+    2.7,
+    -11.39
+   ],
+   "bboxMax": [
+    16.7,
+    19.06,
+    -4.7
+   ],
+   "stage": "cabin",
+   "buildOrder": 36,
+   "colourKeys": [
+    "FishBlue",
+    "GlassGlow",
+    "Leaf",
+    "White",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_DeckProps",
+   "file": "Cabin_DeckProps.glb",
+   "tris": 820,
+   "bboxMin": [
+    -14.0,
+    0.47,
+    -14.63
+   ],
+   "bboxMax": [
+    26.1,
+    6.6,
+    22.55
+   ],
+   "stage": "cabin",
+   "buildOrder": 37,
+   "colourKeys": [
+    "FishBlue",
+    "Rope",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_Lanterns",
+   "file": "Cabin_Lanterns.glb",
+   "tris": 852,
+   "bboxMin": [
+    -26.29,
+    3.9,
+    -15.29
+   ],
+   "bboxMax": [
+    26.29,
+    37.26,
+    24.29
+   ],
+   "stage": "cabin",
+   "buildOrder": 38,
+   "colourKeys": [
+    "GlassGlow",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Cabin_FishSign",
+   "file": "Cabin_FishSign.glb",
+   "tris": 364,
+   "bboxMin": [
+    -8.4,
+    27.85,
+    -7.52
+   ],
+   "bboxMax": [
+    7.5,
+    36.55,
+    -6.88
+   ],
+   "stage": "cabin",
+   "buildOrder": 39,
+   "colourKeys": [
+    "FishBlue",
+    "White",
+    "WoodDark"
+   ]
+  }
+ ]
+}

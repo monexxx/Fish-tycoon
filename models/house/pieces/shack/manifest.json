@@ -1,0 +1,598 @@
+{
+ "kit": "Shack",
+ "units": "studs (1 Blender unit = 1 stud)",
+ "axes": "glTF: +Y up, front = -Z. bbox in glTF coords (x, y up, z).",
+ "origin": "footprint centre of the 40x30 shack at ground y=0; every piece shares it - place all pieces at the same CFrame",
+ "pieces": [
+  {
+   "id": "Deck",
+   "file": "shack/Deck.glb",
+   "tris": 432,
+   "bboxMin": [
+    -20.0,
+    0.0,
+    -15.0
+   ],
+   "bboxMax": [
+    20.0,
+    1.5,
+    15.0
+   ],
+   "buildOrder": 1,
+   "materials": [
+    "Wood",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Pier",
+   "file": "shack/Pier.glb",
+   "tris": 868,
+   "bboxMin": [
+    -5.0,
+    -6.0,
+    -65.0
+   ],
+   "bboxMax": [
+    5.0,
+    0.0,
+    -15.0
+   ],
+   "buildOrder": 2,
+   "materials": [
+    "Wood",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Stairs",
+   "file": "shack/Stairs.glb",
+   "tris": 72,
+   "bboxMin": [
+    -3.3,
+    0.0,
+    -18.2
+   ],
+   "bboxMax": [
+    3.3,
+    1.2,
+    -15.0
+   ],
+   "buildOrder": 3,
+   "materials": [
+    "Wood",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "WallFront",
+   "file": "shack/WallFront.glb",
+   "tris": 574,
+   "bboxMin": [
+    -17.3,
+    1.5,
+    -5.3
+   ],
+   "bboxMax": [
+    17.3,
+    15.5,
+    -3.92
+   ],
+   "buildOrder": 4,
+   "materials": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "WallBack",
+   "file": "shack/WallBack.glb",
+   "tris": 296,
+   "bboxMin": [
+    -17.3,
+    1.5,
+    13.92
+   ],
+   "bboxMax": [
+    17.3,
+    15.5,
+    15.3
+   ],
+   "buildOrder": 5,
+   "materials": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "WallLeft",
+   "file": "shack/WallLeft.glb",
+   "tris": 272,
+   "bboxMin": [
+    -17.08,
+    1.5,
+    -4.0
+   ],
+   "bboxMax": [
+    -15.92,
+    15.5,
+    14.0
+   ],
+   "buildOrder": 6,
+   "materials": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "WallRight",
+   "file": "shack/WallRight.glb",
+   "tris": 156,
+   "bboxMin": [
+    15.92,
+    1.5,
+    -4.0
+   ],
+   "bboxMax": [
+    17.08,
+    15.5,
+    14.0
+   ],
+   "buildOrder": 7,
+   "materials": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Door",
+   "file": "shack/Door.glb",
+   "tris": 132,
+   "bboxMin": [
+    -3.6,
+    1.5,
+    -5.25
+   ],
+   "bboxMax": [
+    3.6,
+    10.1,
+    1.9
+   ],
+   "buildOrder": 8,
+   "materials": [
+    "Glass",
+    "Metal",
+    "TrimBlue",
+    "White",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Window1",
+   "file": "shack/Window1.glb",
+   "tris": 192,
+   "bboxMin": [
+    -12.6,
+    5.8,
+    -5.55
+   ],
+   "bboxMax": [
+    -7.4,
+    11.0,
+    -3.75
+   ],
+   "buildOrder": 9,
+   "materials": [
+    "GlassGlow",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Window2",
+   "file": "shack/Window2.glb",
+   "tris": 192,
+   "bboxMin": [
+    7.4,
+    5.8,
+    -5.55
+   ],
+   "bboxMax": [
+    12.6,
+    11.0,
+    -3.75
+   ],
+   "buildOrder": 10,
+   "materials": [
+    "GlassGlow",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Window3",
+   "file": "shack/Window3.glb",
+   "tris": 192,
+   "bboxMin": [
+    -17.55,
+    5.8,
+    6.4
+   ],
+   "bboxMax": [
+    -15.75,
+    11.0,
+    11.6
+   ],
+   "buildOrder": 11,
+   "materials": [
+    "GlassGlow",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Window4",
+   "file": "shack/Window4.glb",
+   "tris": 192,
+   "bboxMin": [
+    5.4,
+    5.8,
+    13.75
+   ],
+   "bboxMax": [
+    10.6,
+    11.0,
+    15.55
+   ],
+   "buildOrder": 12,
+   "materials": [
+    "GlassGlow",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Gable",
+   "file": "shack/Gable.glb",
+   "tris": 24,
+   "bboxMin": [
+    -17.0,
+    15.5,
+    -5.0
+   ],
+   "bboxMax": [
+    17.0,
+    21.14,
+    15.15
+   ],
+   "buildOrder": 13,
+   "materials": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "RoofLeft",
+   "file": "shack/RoofLeft.glb",
+   "tris": 156,
+   "bboxMin": [
+    -19.0,
+    14.84,
+    -6.0
+   ],
+   "bboxMax": [
+    -0.0,
+    22.0,
+    16.0
+   ],
+   "buildOrder": 14,
+   "materials": [
+    "RoofBlue",
+    "RoofBlueDark",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "RoofRight",
+   "file": "shack/RoofRight.glb",
+   "tris": 120,
+   "bboxMin": [
+    -0.0,
+    14.84,
+    -6.0
+   ],
+   "bboxMax": [
+    19.0,
+    22.0,
+    16.0
+   ],
+   "buildOrder": 15,
+   "materials": [
+    "RoofBlue",
+    "RoofBlueDark",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "PorchRoof",
+   "file": "shack/PorchRoof.glb",
+   "tris": 132,
+   "bboxMin": [
+    -20.5,
+    1.5,
+    -15.5
+   ],
+   "bboxMax": [
+    20.5,
+    14.42,
+    -5.0
+   ],
+   "buildOrder": 16,
+   "materials": [
+    "RoofBlue",
+    "RoofBlueDark",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Chimney",
+   "file": "shack/Chimney.glb",
+   "tris": 60,
+   "bboxMin": [
+    -12.3,
+    18.0,
+    4.7
+   ],
+   "bboxMax": [
+    -7.7,
+    26.65,
+    9.3
+   ],
+   "buildOrder": 17,
+   "materials": [
+    "Black",
+    "Metal",
+    "Stone"
+   ]
+  },
+  {
+   "id": "Railings",
+   "file": "shack/Railings.glb",
+   "tris": 816,
+   "bboxMin": [
+    -19.9,
+    1.5,
+    -14.9
+   ],
+   "bboxMax": [
+    19.9,
+    4.95,
+    -4.9
+   ],
+   "buildOrder": 18,
+   "materials": [
+    "Rope",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Lanterns",
+   "file": "shack/Lanterns.glb",
+   "tris": 384,
+   "bboxMin": [
+    -20.1,
+    6.6,
+    -16.15
+   ],
+   "bboxMax": [
+    20.1,
+    10.32,
+    -13.9
+   ],
+   "buildOrder": 19,
+   "materials": [
+    "Lantern",
+    "Metal",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "FishSign",
+   "file": "shack/FishSign.glb",
+   "tris": 172,
+   "bboxMin": [
+    -5.5,
+    15.6,
+    -5.58
+   ],
+   "bboxMax": [
+    5.5,
+    20.3,
+    -5.0
+   ],
+   "buildOrder": 20,
+   "materials": [
+    "Black",
+    "FishBlue",
+    "White",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Counter",
+   "file": "shack/Counter.glb",
+   "tris": 192,
+   "bboxMin": [
+    0.8,
+    1.5,
+    4.95
+   ],
+   "bboxMax": [
+    13.2,
+    5.4,
+    9.2
+   ],
+   "buildOrder": 21,
+   "materials": [
+    "Metal",
+    "TrimBlue",
+    "Wood",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "Shelf",
+   "file": "shack/Shelf.glb",
+   "tris": 168,
+   "bboxMin": [
+    -10.0,
+    1.5,
+    12.7
+   ],
+   "bboxMax": [
+    -4.0,
+    5.5,
+    13.9
+   ],
+   "buildOrder": 22,
+   "materials": [
+    "FishBlue",
+    "Red",
+    "TrimBlue",
+    "White",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Rug",
+   "file": "shack/Rug.glb",
+   "tris": 88,
+   "bboxMin": [
+    -5.0,
+    1.5,
+    -2.0
+   ],
+   "bboxMax": [
+    5.0,
+    1.64,
+    4.0
+   ],
+   "buildOrder": 23,
+   "materials": [
+    "TrimBlue",
+    "White"
+   ]
+  },
+  {
+   "id": "ShipWheel",
+   "file": "shack/ShipWheel.glb",
+   "tris": 432,
+   "bboxMin": [
+    15.1,
+    6.27,
+    0.76
+   ],
+   "bboxMax": [
+    15.92,
+    10.73,
+    5.24
+   ],
+   "buildOrder": 24,
+   "materials": [
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "Barrels",
+   "file": "shack/Barrels.glb",
+   "tris": 441,
+   "bboxMin": [
+    -18.52,
+    1.5,
+    -8.41
+   ],
+   "bboxMax": [
+    18.41,
+    4.55,
+    -5.66
+   ],
+   "buildOrder": 25,
+   "materials": [
+    "Metal",
+    "Wood",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "PierRailings",
+   "file": "shack/PierRailings.glb",
+   "tris": 1344,
+   "bboxMin": [
+    -5.1,
+    0.0,
+    -65.0
+   ],
+   "bboxMax": [
+    5.1,
+    3.15,
+    -16.1
+   ],
+   "buildOrder": 26,
+   "materials": [
+    "Rope",
+    "WoodDark",
+    "WoodLight"
+   ]
+  },
+  {
+   "id": "PierLights",
+   "file": "shack/PierLights.glb",
+   "tris": 720,
+   "bboxMin": [
+    -6.0,
+    -1.2,
+    -58.6
+   ],
+   "bboxMax": [
+    6.0,
+    6.2,
+    -21.4
+   ],
+   "buildOrder": 27,
+   "materials": [
+    "Lantern",
+    "Metal",
+    "WoodDark"
+   ]
+  },
+  {
+   "id": "LifeRing",
+   "file": "shack/LifeRing.glb",
+   "tris": 108,
+   "bboxMin": [
+    -5.45,
+    0.3,
+    -30.8
+   ],
+   "bboxMax": [
+    -5.0,
+    2.9,
+    -28.2
+   ],
+   "buildOrder": 28,
+   "materials": [
+    "Red",
+    "Rope",
+    "White"
+   ]
+  }
+ ]
+}
