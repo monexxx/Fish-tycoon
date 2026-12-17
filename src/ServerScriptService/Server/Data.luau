@@ -35,7 +35,7 @@ export type PlayerData = {
 	bobber: string,
 	emotes: { [string]: boolean },
 	backpack: { FishItem },
-	stall: { FishItem }, -- fish waiting on the Sell Stand for customers
+	stall: { FishItem }, -- fish queued on the conveyor
 	tanks: { [string]: { FishItem } },
 	buttons: { [string]: boolean },
 	waters: { [string]: boolean }, -- waters bought at the hub Travel Dock
@@ -340,7 +340,7 @@ function Data.Luck(player: Player, inBoat: (boolean | number)?): number
 	if not d then
 		return 1
 	end
-	local luck = GameConfig.RodById[d.rod].Luck
+	local luck = GameConfig.RodById[d.rod].Luck * (1 + GameConfig.CompletedWaters(d.index) * GameConfig.IndexBonus)
 	if Data.HasPass(player, "VIP") then
 		luck *= GameConfig.VIPLuck
 	end

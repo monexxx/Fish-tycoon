@@ -1,6 +1,6 @@
 # Fish Tycoon
 
-Roblox Studio place 139586194519252. Snapshot of the December 15 workshop build.
+Roblox Studio place 139586194519252. Scripts synced from the live Studio place on December 17.
 
 ![Workshop concept](docs/workshop.svg)
 
@@ -12,6 +12,13 @@ Roblox Studio place 139586194519252. Snapshot of the December 15 workshop build.
 
 ## Current workshop
 The free opening builds the deck, dock and fish line. The save keys SellStand and stall now represent the conveyor and its queue. Customers handles sales. ServerStorage.FishLine and WorkshopWings build the current covered side workshop. Upgrade pads and prices live in TycoonBuilder and GameConfig.
+
+Added since December 15:
+- Dock Crew: CrewHire ($25) delivers 4 fish every 12 s to the conveyor, 8 with CrewCrate ($80), always leaving 10 slots free. Customers runs it server-side; the DockCrew LocalScript animates the porter and deckhands from the plot's Crew attributes.
+- Graded conveyor: FishLine is now 89 studs long on x=24. Fish turn Fresh, Iced, Packed and then Premium as they ride, and show a live price tag.
+- Fish Index bonus: each water with all 8 fish caught gives +10% permanent rod luck (GameConfig.IndexBonus).
+- Blaster: no longer given to everyone. The $250 Arcade Blaster pad adds it until rebirth (Combat.SyncBlaster).
+- WorkshopWings now builds every Kit_* house piece (walls, roof, loft, decor). The Blender kit is only used for the marina and the ruins. Kit_LifeRing is retired.
 
 ## Proposed rebuild
 The drawing is the next design. Move the belt from the side wing into the hall before closing the walls. Coordinates below are local studs from the plot centre, positive s toward sea. Use L(x,y,s) = Origin * CFrame.new(x,y,-s).

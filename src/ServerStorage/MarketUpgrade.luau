@@ -33,6 +33,39 @@ function MarketUpgrade.Apply(shop)
 		local m = (a+b)/2
 		return part(name,color,m.X,m.Y,m.Z,r,r,(a-b).Magnitude+r*.25,CFrame.lookAt(Vector3.zero,b-a))
 	end
+	-- Carry the full stall and both displays down to the ground.
+	local function solid(name,color,x,y,z,w,h,d,mat)
+		local p=part(name,color,x,y,z,w,h,d,nil,nil,mat)
+		p.CanCollide,p.CanQuery=true,true
+		return p
+	end
+	solid("Quay", "697989",0,-5.85,-.45,44,2.7,6.1,Enum.Material.Cobblestone)
+	solid("PorchExtension","A4673D",0,-4.18,.05,44,.66,5.1,Enum.Material.WoodPlanks)
+	part("Apron",navy,0,-4.15,2.64,44,.57,.14)
+	part("Pinstripe",gold,0,-3.93,2.72,44,.11,.08)
+	for _,p in shop:GetChildren() do
+		if p.Name=="Step" and p:IsA("BasePart") then
+			local i=math.clamp(math.round(5.5-p.Position.Y),0,2)
+			p.CFrame=origin*C(0,-4.85-.75*i,3.54+i*1.88)
+			p.Size=V(14,.75,1.88)
+			p.Color=Color3.fromHex("8B9DAB")
+			part("Nosing",cream,0,-4.52-.75*i,4.49+i*1.88,14,.1,.06)
+		elseif p.Name=="Window" then
+			p.Material=Enum.Material.SmoothPlastic
+			p.Color=Color3.fromHex("FFD88B")
+		end
+	end
+	for _,side in {-1,1} do
+		for i=0,2 do
+			local height=2.7-i*.75
+			solid("Stair cheek",navy,7.36*side,-6.95+height/2,3.54+i*1.88,.72,height,1.88,Enum.Material.Slate)
+			part("Cap",gold,7.36*side,-6.93+height,3.54+i*1.88,.8,.14,1.88)
+		end
+		for _,x in {10,15,20} do
+			part("Pier brace",wood,x*side,-5.39,2.66,.68,3.02,.52,nil,nil,Enum.Material.Wood)
+			part("Brass bolt",gold,x*side,-4.26,2.96,.21,.21,.1)
+		end
+	end
 	-- Canvas sewn in alternating panels with rounded drops.
 	part("Fascia",navy,0,9.17,.08,46,.86,.38)
 	part("Piping",gold,0,9.6,.19,46,.12,.32)
@@ -153,3 +186,4 @@ function MarketUpgrade.Apply(shop)
 end
 
 return MarketUpgrade
+

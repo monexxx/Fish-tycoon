@@ -410,6 +410,87 @@ local function buildIslets(map: Folder, rng: Random)
 end
 
 -- Leaderboard boards and the daily chest next to the shop.
+function WorldBuilder.BuildDailyChest(f: Instance)
+	local chest=Instance.new("Model")
+	chest.Name="DailyChest"
+	local at=CFrame.lookAt(Vector3.new(-16,3.55,-66),Vector3.new(0,3.55,0))
+	local brass=Color3.fromHex("FFBD46")
+	local gold=Color3.fromHex("FFE292")
+	local oak=Color3.fromHex("874733")
+	local ink=Color3.fromHex("142E49")
+	local teal=Color3.fromHex("168D9A")
+	local glow=Color3.fromHex("63FFF5")
+	local function piece(n,x,y,z,w,h,d,c,rot,mat)
+		return Kit.Part(chest,{Name=n,Size=Vector3.new(w,h,d),CFrame=at*CFrame.new(x,y,z)*(rot or CFrame.identity),Color=c,Material=mat or Enum.Material.SmoothPlastic,CanCollide=n=="Body"})
+	end
+	vcyl(chest,"Plinth",at.Position+Vector3.new(0,.15,0),4.65,.35,ink,Enum.Material.Slate)
+	vcyl(chest,"Trim",at.Position+Vector3.new(0,.36,0),4.45,.12,brass,Enum.Material.Metal)
+	vcyl(chest,"Dais",at.Position+Vector3.new(0,.47,0),4.32,.16,teal,Enum.Material.SmoothPlastic)
+	local body=piece("Body",0,2.1,0,6.6,3,4,ink)
+	for i=0,3 do
+		piece("Hull",0,1.14+i*.61,0,6.73,.56,4.12,if i%2==0 then oak else Color3.fromHex("A95837"),nil,Enum.Material.Wood)
+	end
+	piece("Foot",0,.79,0,7,.4,4.45,brass)
+	piece("Rim",0,3.34,0,7,.26,4.45,brass)
+	piece("Shine",0,3.54,0,6.8,.12,4.25,glow,nil,Enum.Material.Neon)
+	piece("Lip",0,3.73,0,7,.25,4.45,gold)
+	for _,x in {-2.62,2.62} do
+		piece("Strap",x,2.1,0,.54,2.5,4.32,brass)
+		for _,k in {-1,1} do
+			for _,y in {1.26,2.93} do piece("Rivet",x,y,k*2.18,.24,.24,.12,gold,CFrame.Angles(0,0,.785)) end
+		end
+	end
+	for i=-5,5 do
+		local angle=i*math.pi/11
+		local rot=CFrame.Angles(angle,0,0)
+		local function arch(name,x,w,r,c)
+			piece(name,x,3.8+r*math.cos(angle),r*math.sin(angle),w,.23,.64,c,rot)
+		end
+		arch("Enamel",0,6.7,2.02,if i%2==0 then teal else Color3.fromHex("157587"))
+		for _,x in {-2.62,2.62} do arch("LidBand",x,.56,2.15,brass) end
+	end
+	for _,x in {-3.29,3.29} do
+		for i=1,8 do piece("Endcap",x,3.8+i*.245-.12,0,.22,.26,2*math.sqrt(4-((i-.5)*.245)^2),teal) end
+	end
+	for _,k in {-1,1} do
+		local rot=CFrame.Angles(0,0,math.pi/4)
+		piece("Medallion",0,3.32,2.28*k,1.86,1.86,.24,brass,rot)
+		piece("Socket",0,3.32,2.43*k,1.39,1.39,.16,ink,rot)
+		piece("Jewel",0,3.32,2.54*k,.91,.91,.14,glow,rot,Enum.Material.Neon)
+	end
+	local sparks=Instance.new("Sparkles")
+	sparks.SparkleColor=gold
+	sparks.Parent=chest.Lip
+	local prompt=Instance.new("ProximityPrompt")
+	prompt.Name="DailyPrompt"
+	prompt.ActionText="Claim"
+	prompt.ObjectText="Daily Chest"
+	prompt.MaxActivationDistance=10
+	prompt.RequiresLineOfSight=false
+	prompt.Parent=body
+	local gui=Instance.new("BillboardGui")
+	gui.Name="DailyTitle"
+	gui.Size=UDim2.fromScale(11,2.15)
+	gui.StudsOffsetWorldSpace=Vector3.new(0,5.55,0)
+	gui.MaxDistance=65
+	gui.LightInfluence=0
+	gui.Parent=body
+	local label=Instance.new("TextLabel")
+	label.Size=UDim2.fromScale(1,1)
+	label.BackgroundTransparency=1
+	label.Text="DAILY CHEST"
+	label.TextColor3=gold
+	label.TextScaled=true
+	label.Font=Enum.Font.FredokaOne
+	label.Parent=gui
+	local stroke=Instance.new("UIStroke")
+	stroke.Color=ink
+	stroke.Thickness=3
+	stroke.Parent=label
+	chest.Parent=f
+	return chest
+end
+
 local function buildPlazaProps(map: Folder)
 	local top = WorldBuilder.IslandTop
 	local f = Instance.new("Folder")
@@ -453,26 +534,7 @@ local function buildPlazaProps(map: Folder)
 		list.Parent = gui
 		board.Parent = f
 	end
-	-- daily chest by the shop steps
-	local chest = Instance.new("Model")
-	chest.Name = "DailyChest"
-	local at = CFrame.lookAt(Vector3.new(-16, top + 1.6, -66), Vector3.new(0, top + 1.6, 0))
-	local body = Kit.Part(chest, { Name = "Body", Size = Vector3.new(6, 3.2, 4), CFrame = at, Color = C.Wood, Material = Enum.Material.WoodPlanks })
-	Kit.Part(chest, { Name = "Lid", Shape = "Cylinder", Size = Vector3.new(6, 4, 4), CFrame = at * CFrame.new(0, 1.6, 0), Color = C.WoodLight, Material = Enum.Material.WoodPlanks })
-	Kit.Part(chest, { Name = "BandL", Size = Vector3.new(0.6, 5.4, 4.2), CFrame = at * CFrame.new(-2, 0.6, 0), Color = Color3.fromRGB(255, 200, 60), Material = Enum.Material.Metal })
-	Kit.Part(chest, { Name = "BandR", Size = Vector3.new(0.6, 5.4, 4.2), CFrame = at * CFrame.new(2, 0.6, 0), Color = Color3.fromRGB(255, 200, 60), Material = Enum.Material.Metal })
-	Kit.Part(chest, { Name = "Lock", Size = Vector3.new(1, 1.2, 0.4), CFrame = at * CFrame.new(0, 0.9, -2.1), Color = Color3.fromRGB(255, 200, 60), Material = Enum.Material.Metal })
-	vcyl(chest, "Pad", at.Position - Vector3.new(0, 1.5, 0), 5.5, 0.4, Color3.fromRGB(255, 210, 90), Enum.Material.Neon)
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "DailyPrompt"
-	prompt.ActionText = "Open"
-	prompt.ObjectText = "Daily Chest"
-	prompt.MaxActivationDistance = 10
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = body
-	local _, label = Kit.Sign(chest, at * CFrame.new(0, 5.2, 0) * CFrame.Angles(0, math.pi, 0), 7, 2, "🎁 DAILY CHEST")
-	label.Name = "Text"
-	chest.Parent = f
+	WorldBuilder.BuildDailyChest(f)
 	f.Parent = map
 end
 

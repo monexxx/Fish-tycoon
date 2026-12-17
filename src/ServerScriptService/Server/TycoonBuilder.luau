@@ -147,14 +147,11 @@ end
 local builders: { [string]: (m: Model, L: LFn, vip: boolean) -> () } = {}
 
 -- Keep SellStand as the saved unlock key only.
-for _,key in {"SellStand","BeltMotor","BeltIce","BeltAuto"} do
+for _,key in {"SellStand","BeltMotor","BeltIce","BeltAuto","CrewCrate"} do
 	builders[key]=function(m,L) require(ServerStorage.FishLine).Build(m,L,key) end
 end
 
--- Modular shack kit (ServerStorage.HouseModels.Kit.<Id>): Blender pieces sharing one origin = the
--- footprint centre of the 40x30 shack at ground level, front (porch + pier) facing +Z of the model.
--- Every piece is cloned at the same house CFrame; builder id = "Kit_" .. Id.
--- Pieces are stored scaled 1.35x. Plot space: deck x -27..27, s -20.25..20.25, stairs s 20.25..24.6, pier x -6.75..6.75, s 20.25..87.75.
+builders.CrewHire = function() end -- client renders the crew
 local HouseKit = ServerStorage:WaitForChild("HouseModels"):WaitForChild("Kit")
 TycoonBuilder.HouseCF = CFrame.new(0, 0.15, 0) * INLAND -- plot-local (x, y, -s): origin at the plot centre, 0.15 above the floor (no z-fighting)
 TycoonBuilder.KitPieces = { -- build order (manifest.json buildOrder)
@@ -166,41 +163,8 @@ TycoonBuilder.KitPieces = { -- build order (manifest.json buildOrder)
 local function houseCF(L: LFn): CFrame
 	return L(0, 0.15, 0) * INLAND -- footprint centre = plot centre; the kit is stored at 1.35x
 end
-for i, id in TycoonBuilder.KitPieces do
-	TycoonBuilder.ButtonSpots["Kit_" .. id] = uAt((i - 1) / (#TycoonBuilder.KitPieces - 1))
-end
--- Dedicated lanes prevent simultaneous construction, decor and boat pads overlapping.
-for i,name in {"Rug","Counter","Window1","Window2","Window3","Window4","Shelf","ShipWheel","Barrels","Railings","PierRailings","PierLights","LifeRing","Chimney","Lanterns","FishSign"} do
-	TycoonBuilder.ButtonSpots["Kit_"..name] = Vector2.new(31.5, if i%2==1 then 6 else -3)
-end
-for i,name in {"WallFront","Door","WallBack","WallLeft","WallRight","Gable","RoofLeft","RoofRight","PorchRoof"} do
-	TycoonBuilder.ButtonSpots["Kit_"..name] = Vector2.new(-31.5, if i%2==1 then 8 else -1)
-end
--- Clones HouseModels.Kit.<id> to `cf`; its parts go straight into `m`.
+-- Only the marina and ruins still use the imported kit.
 local function placeKit(m: Model, id: string, cf: CFrame)
-	-- Both facades use the exported open wall and its fitted collision.
-	if id=="WallBack" then
-		placeKit(m,"WallFront",cf*CFrame.new(0,0,-13.5)*INLAND)
-		return
-	end
-	if id=="Window4" then
-		-- Match both openings in the new inward-facing wall.
-		for _,key in {"Window1","Window2"} do
-			local trim=ServerStorage.HarborDetails:FindFirstChild(key):Clone()
-			trim:PivotTo(cf*CFrame.new(0,0,-13.5))
-			trim.Parent=m
-			local glass=HouseKit:FindFirstChild(key):Clone()
-			glass:PivotTo(cf*CFrame.new(0,0,-13.5)*INLAND)
-			glass.Parent=m
-		end
-		return
-	end
-	if id=="Door" then
-		local front = ServerStorage.HarborDetails.Door:Clone()
-		front:PivotTo(cf*CFrame.new(0,0,-13.5))
-		front.Parent=m
-	end
--- Front entry uses workshop ramps.
 	local src = HouseKit:FindFirstChild(id) :: Model?
 	if not src then
 		warn("[TycoonBuilder] missing HouseModels.Kit." .. id)
@@ -212,68 +176,12 @@ local function placeKit(m: Model, id: string, cf: CFrame)
 		extras:PivotTo(cf * INLAND)
 		extras.Parent = m
 	end
-	if id == "Door" then return end
-	local c = src:Clone()
-	if id == "Counter" then
-		-- Turn the indoor counter along the east wall, clear of the stairway.
-		cf = cf * CFrame.new(-17,0,-1) * CFrame.Angles(0,math.pi/2,0) * CFrame.new(9.45,0,9.55)
-	end
-	c:PivotTo(cf)
-	if id == "WallFront" then
-		-- The exported wall may use a convex hull across its opening.
-		for _,p in c:GetChildren() do if p:IsA("BasePart") then p.CanCollide = false end end
-		for _,side in {-1,1} do
-			local guard = Instance.new("Part")
-			guard.Name = "WallCollision"
-			guard.Anchored = true
-			guard.Transparency = 1
-			guard.Size = Vector3.new(19,18.9,1.35)
-			guard.CFrame = cf * CFrame.new(side*13.45,11.475,6.075)
-			guard.Parent = m
-		end
-	elseif id == "PorchRoof" then
-		local oldPosts = c:FindFirstChild("Wood")
-		if oldPosts then oldPosts:Destroy() end
-	end
-	for _, p in c:GetChildren() do
-		p.Parent = m
-	end
-	c:Destroy()
-end
-for _, id in TycoonBuilder.KitPieces do
-	builders["Kit_" .. id] = function(m, L)
-		-- The first wall purchase faces the island. Both exits remain open.
-		local face = if id=="WallFront" then "WallBack" elseif id=="WallBack" then "WallFront" else id
-		placeKit(m, face, houseCF(L))
-	end
-end
-
-TycoonBuilder.ButtonSpots.Kit_Supports = Vector2.new(-31.5,-1)
-TycoonBuilder.ButtonSpots.Kit_Loft = Vector2.new(-8,1)
-TycoonBuilder.ButtonSpots.Kit_DryingRack = Vector2.new(10,-1)
-TycoonBuilder.ButtonSpots.Kit_LoftTrim = Vector2.new(-9,-1)
-builders.Kit_DryingRack = function(m,L)
-	local rack = ServerStorage.HarborFishing.Rack:Clone()
-	rack:PivotTo(L(0,0.15,0))
-	rack.Parent = m
-end
-local function addLoft(m:Model,L:LFn,key:string)
-	local copy = (ServerStorage.HarborLoft:FindFirstChild(key) :: Model):Clone()
-	copy:PivotTo(L(0,0.15,0))
+	local copy = src:Clone()
+	copy:PivotTo(cf)
 	copy.Parent = m
 end
-builders.Kit_Supports = function(m,L) addLoft(m,L,"Supports") end
-builders.Kit_LoftTrim = function(m,L) addLoft(m,L,"Decor") end
-builders.Kit_Loft = function(m,L)
-	addLoft(m,L,"Floor")
-	addLoft(m,L,"Walls")
-	local ramp = Instance.new("Part")
-	ramp.Name = "StairCollision"
-	ramp.Anchored = true
-	ramp.Transparency = 1
-	ramp.Size = Vector3.new(math.sqrt(549)*1.35,0.2,8.1)
-	ramp.CFrame = L(0,0.15+9*1.35,-12.15)*CFrame.Angles(0,0,math.atan2(15,18))*CFrame.new(0,-0.1,0)
-	ramp.Parent = m
+for _,id in {"Pier","PierLights","LifeRing"} do
+	builders["Kit_"..id] = function(m,L) placeKit(m,id,houseCF(L)) end
 end
 
 -- RETIRED (shack kit replaces them; GameConfig still lists the buttons until the scripter swaps them):
@@ -375,77 +283,43 @@ TycoonBuilder.BoatSpawns = { -- hulls clear the wet sand (water starts at s ~51)
 	Speedboat = Vector3.new(15.5, WATER_LOCAL_Y, 91),
 	Trawler = Vector3.new(0, WATER_LOCAL_Y, 146.5),
 }
--- Keep side paths and buy pads clear of the expanded floor.
-for key,point in TycoonBuilder.ButtonSpots do
-	if key~="SellStand" and key~="ClearDebris" then
-		local pt=point*TycoonBuilder.HouseScale
-		TycoonBuilder.ButtonSpots[key]=Vector2.new(math.clamp(pt.X,-44,44),math.clamp(pt.Y,-40,40))
-	end
-end
-TycoonBuilder.ButtonSpots.Kit_Deck=Vector2.new(22,-38)
-TycoonBuilder.ButtonSpots.Kit_Pier=Vector2.new(30,-38)
-TycoonBuilder.ButtonSpots.Kit_Stairs=Vector2.new(37,-38)
-for _,offer in GameConfig.Buttons do
-	if offer.Kind=="Boat" then TycoonBuilder.ButtonSpots[offer.Id]=Vector2.new(14,39)
-	elseif offer.Kind=="Water" then TycoonBuilder.ButtonSpots[offer.Id]=Vector2.new(30,39) end
-end
--- Walk through the actual room, with space to see what the next purchase adds.
-local floorSpots = {
-	Pier={-5,24}, WallFront={-12,-20}, WallLeft={-25,-10},
-	WallBack={-12,1}, WallRight={24,0}, Door={0,-15},
-	Gable={-10,17}, RoofLeft={-22,20}, RoofRight={20,20}, PorchRoof={8,24},
-	Counter={15,-5}, Shelf={-21,-22}, ShipWheel={15,4},
-	Rug={-10,-5}, Window1={-21,2}, Window2={21,15}, Window3={-26,-17},
-	Window4={11,-24}, Barrels={-27,19}, Railings={30,24}, Lanterns={-15,24},
-	Chimney={-28,15}, FishSign={-1,18}, Supports={-24,-3}, Loft={-13,-9},
-}
 local levels:{[string]:number}={}
-for name,coords in floorSpots do
-	local id="Kit_"..name
-	TycoonBuilder.ButtonSpots[id]=Vector2.new(coords[1],coords[2])
-	levels[id]=.15+2.025*TycoonBuilder.HouseScale
-end
-for _,offer in GameConfig.Buttons do
-	if offer.Kind=="Rod" then
-		TycoonBuilder.ButtonSpots[offer.Id]=Vector2.new(-30,4)
-		levels[offer.Id]=levels.Kit_Door
-	end
-end
-TycoonBuilder.ButtonSpots.Kit_LoftTrim=Vector2.new(14,-5)
-TycoonBuilder.ButtonSpots.Kit_DryingRack=Vector2.new(-20,-2)
-TycoonBuilder.ButtonSpots.Kit_PierRailings=Vector2.new(-4,45)
-TycoonBuilder.ButtonSpots.Kit_PierLights=Vector2.new(4,54)
-TycoonBuilder.ButtonSpots.Kit_LifeRing=Vector2.new(-4,61)
-TycoonBuilder.ButtonSpots.Kit_Stairs=Vector2.new(10,-36)
--- Ground entry, workshop and dock use independent elevations.
 local spots=TycoonBuilder.ButtonSpots
-spots.ClearDebris=Vector2.new(9,-62)
+spots.ClearDebris=Vector2.new(10,-63)
 spots.Kit_Deck=Vector2.new(17,-66)
 local function deckButton(id:string,x:number,s:number)
 	spots[id]=Vector2.new(x,s)
 	levels[id]=3.795
 end
-deckButton("Kit_Stairs",-9,29)
-deckButton("Kit_Pier",7,30)
-deckButton("SellStand",39,31)
-deckButton("BeltMotor",56,13)
-deckButton("BeltIce",56,0)
-deckButton("BeltAuto",56,26)
-deckButton("Kit_Counter",57,-20)
-deckButton("Kit_Shelf",-25,-27)
-deckButton("Kit_ShipWheel",19,-9)
-deckButton("Kit_WallRight",30,3)
-deckButton("Kit_WallLeft",-32,-10)
-deckButton("Kit_Window4",13,-29)
-deckButton("Kit_Window3",-32,-21)
-deckButton("Kit_Loft",-17,-10)
-spots.Kit_DryingRack=Vector2.new(-26,-3)
+local floorSpots = {
+	Stairs={-13,28}, Pier={-25,35}, WallFront={-14,-46}, WallBack={-14,35},
+	WallLeft={-36,-12}, WallRight={48,0}, Door={-14,-35},
+	Window1={-36,-40}, Window2={46,-40}, Window3={-36,40}, Window4={46,40},
+	Gable={-14,-25}, RoofLeft={-26,-25}, RoofRight={44,-25},
+	PorchRoof={-25,-46}, Chimney={-34,20}, Railings={52,25}, Lanterns={-25,12},
+	FishSign={-14,18}, Counter={12,0}, Shelf={-35,-28}, Rug={-14,-6},
+	ShipWheel={42,12}, Barrels={-35,30}, Supports={-26,-15}, Loft={-36,-21},
+}
+for name,pos in floorSpots do deckButton("Kit_"..name,pos[1],pos[2]) end
+for i,id in {"Kit_LoftTrim","Kit_DryingRack"} do
+	spots[id]=Vector2.new(-40+i*10,16)
+	levels[id]=21.795
+end
+deckButton("SellStand",12,38)
+deckButton("BeltMotor",12,32)
+deckButton("BeltIce",12,22)
+deckButton("BeltAuto",12,44)
+deckButton("CrewHire",-14,48)
+deckButton("CrewCrate",-26,48)
+deckButton("Blaster",-38,48)
+spots.Kit_PierRailings=Vector2.new(-5,65)
+spots.Kit_PierLights=Vector2.new(5,74)
+spots.Kit_LifeRing=Vector2.new(-5,81)
 for _,offer in GameConfig.Buttons do
-	if offer.Kind=="Rod" then deckButton(offer.Id,-49,4)
-	elseif offer.Kind=="Water" then deckButton(offer.Id,28,51)
+	if offer.Kind=="Rod" then deckButton(offer.Id,-46,35)
+	elseif offer.Kind=="Water" then deckButton(offer.Id,42,26)
 	elseif offer.Kind=="Boat" then spots[offer.Id]=Vector2.new(5,70) end
 end
-for _,id in {"Kit_PierRailings","Kit_PierLights","Kit_LifeRing"} do spots[id]+=Vector2.new(0,dockShift) end
 for id,point in TycoonBuilder.Moorings do TycoonBuilder.Moorings[id]=point+Vector2.new(0,dockShift) end
 for id,point in TycoonBuilder.BoatSpawns do TycoonBuilder.BoatSpawns[id]=point+Vector3.new(0,0,dockShift) end
 -- Interrupted railing runs leave the two side docks and boarding points open.
@@ -679,6 +553,19 @@ function TycoonBuilder.Build(parent: Instance, buttonId: string, L: LFn, vip: bo
 		mooring(m, L, (def :: any).Boat :: string)
 	elseif buttonId=="Kit_PierRailings" then
 		rails(m,dock)
+	elseif buttonId:sub(1,4)=="Kit_" and not isDock then
+		require(ServerStorage.WorkshopWings).Build(m,L,buttonId)
+		if buttonId=="Kit_Counter" then
+			require(ServerStorage.FishLine).Build(m,L,buttonId)
+		end
+		if buttonId=="Kit_Counter" or buttonId=="Kit_ShipWheel" then
+			local packing=buttonId=="Kit_Counter"
+			local node=Kit.Part(m,{Name="Station",Size=Vector3.one,CFrame=if packing then L(17,7,0) else L(54,8,12),Transparency=1,CanCollide=false,CastShadow=false})
+			node.CanQuery=false
+			node.CanTouch=false
+			if packing then prompt(node,"PackPrompt","Load Conveyor","Packing Counter",10)
+			else prompt(node,"SeaMapPrompt","Open Sea Map","Chart Wheel",11) end
+		end
 	else
 		local fn = builders[buttonId]
 		if not fn then
@@ -686,25 +573,10 @@ function TycoonBuilder.Build(parent: Instance, buttonId: string, L: LFn, vip: bo
 			return nil
 		end
 		fn(m, place, vip)
-		if string.sub(buttonId,1,4)=="Kit_" or buttonId=="BurntRuins" then
+		if isDock or buttonId=="BurntRuins" then
 			m.WorldPivot=place(0,0.15,0)
 			m:ScaleTo(if isDock then 1.5 else TycoonBuilder.HouseScale)
-			if buttonId=="Kit_Pier" then
-				require(ServerStorage.Marina).Build(m,dock)
-				Kit.Part(m,{Name="Landing",Size=Vector3.new(20.25,1,14),CFrame=L(0,-.35,43.4),Color=C.Wood,Material=Enum.Material.WoodPlanks})
-			elseif buttonId=="Kit_Deck" or buttonId=="Kit_WallLeft" or buttonId=="Kit_WallRight" then
-				require(ServerStorage.WorkshopWings).Build(m,L,buttonId)
-			elseif buttonId=="Kit_Counter" then
-				require(ServerStorage.FishLine).Build(m,L,buttonId)
-			end
-			if buttonId=="Kit_Counter" or buttonId=="Kit_ShipWheel" then
-				local packing=buttonId=="Kit_Counter"
-				local node=Kit.Part(m,{Name="Station",Size=Vector3.one,CFrame=if packing then L(25,9,6) else L(26,9,-12),Transparency=1,CanCollide=false,CastShadow=false})
-				node.CanQuery=false
-				node.CanTouch=false
-				if packing then prompt(node,"PackPrompt","Load Conveyor","Packing Counter",10)
-				else prompt(node,"SeaMapPrompt","Open Sea Map","Chart Wheel",11) end
-			end
+			if buttonId=="Kit_Pier" then require(ServerStorage.Marina).Build(m,dock) end
 		end
 	end
 	m.Parent = parent
@@ -721,10 +593,7 @@ function TycoonBuilder.Button(parent: Instance, buttonId: string, L: LFn): (Mode
 	m:SetAttribute("ButtonId", buttonId)
 	m:SetAttribute("Cost", def.Cost)
 	m:SetAttribute("Core", not GameConfig.IsOptional(buttonId))
-	local height = if buttonId=="Kit_LoftTrim" or buttonId=="Kit_DryingRack" then 22.425 elseif buttonId=="Kit_Loft" then 2.175 else 0
-	local k=TycoonBuilder.HouseScale
-	if height>0 then height=0.15+(height-0.15)*k end
-	local base = L(spot.X, levels[buttonId] or height, spot.Y)
+	local base = L(spot.X, levels[buttonId] or 0, spot.Y)
 	local rim = Kit.Part(m, { Name = "Rim", Shape = "Cylinder", Size = Vector3.new(0.5, 4.8, 4.8), CFrame = base * CFrame.new(0, 0.25, 0) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(40, 40, 50) })
 	rim.CanQuery = false
 	local padColor = if not GameConfig.IsOptional(buttonId) then Color3.fromRGB(80,230,100) elseif spot.X > 0 then Color3.fromRGB(202,132,255) else Color3.fromRGB(90,190,255)

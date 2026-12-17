@@ -78,7 +78,7 @@ end
 local function offerName(def: any): string
 	return names[def.Id] or conveyorText(def.Name)
 end
-local route = {"ClearDebris","Kit_Deck","Kit_Stairs","Kit_Pier","SellStand"}
+local route = {"ClearDebris","Kit_Deck","Kit_Stairs","Kit_Pier","SellStand","CrewHire","CrewCrate"}
 local firstLoad = false
 local function nextOffer(d: any): string?
 	for _,id in route do
@@ -141,11 +141,20 @@ UIKit.Gradient(moneyPill, Color3.fromRGB(130, 235, 110), Color3.fromRGB(40, 165,
 iconImage(moneyPill, "Cash", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -6, 0.5, 0), Size = UDim2.fromOffset(62, 62), ZIndex = 2 })
 local moneyLabel = UIKit.Label(moneyPill, "$0", { Size = UDim2.new(1, -64, 1, -10), Position = UDim2.fromOffset(56, 5) })
 
-local statPill = UIKit.Frame(left, { Name = "Stats", Position = UDim2.fromOffset(0, 60), Size = UDim2.fromOffset(196, 30), BackgroundColor3 = Color3.fromRGB(25, 35, 70), BackgroundTransparency = 0.35 })
-UIKit.Corner(statPill, 10)
-local statLabel = UIKit.Label(statPill, "", { Size = UDim2.new(1, -12, 1, -6), Position = UDim2.fromOffset(6, 3), Font = UIKit.BodyFont })
+local statPill = UIKit.Frame(left,{Name="Stats",Position=UDim2.fromOffset(0,62),Size=UDim2.fromOffset(196,36),BackgroundTransparency=1})
+local function multiplier(name:string,icon:string,x:number,top:Color3,base:Color3,accent:Color3)
+	local badge=UIKit.Frame(statPill,{Name=name,Position=UDim2.fromOffset(x,0),Size=UDim2.fromOffset(95,36),BackgroundColor3=Color3.new(1,1,1)})
+	UIKit.Corner(badge,12)
+	UIKit.StrokeOn(badge,3)
+	UIKit.Gradient(badge,top,base)
+	iconImage(badge,icon,{Position=UDim2.fromOffset(2,3),Size=UDim2.fromOffset(30,30),ZIndex=2})
+	UIKit.Label(badge,name,{Position=UDim2.fromOffset(32,2),Size=UDim2.fromOffset(57,11),TextColor3=accent,Font=UIKit.BodyFont})
+	return UIKit.Label(badge,"1×",{Position=UDim2.fromOffset(31,13),Size=UDim2.fromOffset(59,21)})
+end
+local luckValue=multiplier("LUCK","Clover",0,Color3.fromHex("19696D"),Color3.fromHex("10344E"),Color3.fromHex("9AFFCE"))
+local cashValue=multiplier("CASH","Coins",101,Color3.fromHex("885621"),Color3.fromHex("472B43"),Color3.fromHex("FFE693"))
 
-local tiles = UIKit.Frame(left, { Name = "Tiles", Position = UDim2.fromOffset(0, 100), Size = UDim2.fromOffset(196, 370), BackgroundTransparency = 1 })
+local tiles = UIKit.Frame(left, { Name = "Tiles", Position = UDim2.fromOffset(0, 107), Size = UDim2.fromOffset(196, 370), BackgroundTransparency = 1 })
 local grid = Instance.new("UIGridLayout")
 grid.CellSize = UDim2.fromOffset(92, 86)
 grid.CellPadding = UDim2.fromOffset(10, 6)
@@ -165,6 +174,7 @@ local function closePanels()
 		end
 	end
 	openName = nil
+	screen:SetAttribute("PanelOpen",false)
 	onPanelState()
 end
 
@@ -179,6 +189,7 @@ local function openPanel(name: string)
 	end
 	closePanels()
 	openName = name
+	screen:SetAttribute("PanelOpen",true)
 	onPanelState()
 	if refreshers[name] then
 		refreshers[name]()
@@ -253,15 +264,18 @@ fishIcon.Position=UDim2.fromOffset(46,-6)
 fishIcon.Parent=bagBar
 local bagLabel=UIKit.Label(bagBar,"",{Position=UDim2.fromOffset(104,8),Size=UDim2.fromOffset(94,35)})
 local bubbles={}
-local function refreshTrail(count:number,size:number,queued:number,hasBelt:boolean)
+local function refreshTrail(count:number,size:number,queued:number,hasBelt:boolean,status:string)
 	local extra=if hasBelt then "Queue "..tostring(queued) elseif count>=size then "FULL" else ""
+	if hasBelt and status ~= "" then
+		extra = status .. "\n" .. extra
+	end
 	bagLabel.TextColor3=if count>=size then rgb(255,172,111) else Color3.new(1,1,1)
 
 	bagLabel.Text=string.format("%d / %d",count,size)
 	local shift=if extra=="" then 0 else -42
 	fishIcon.Position=UDim2.fromOffset(46+shift,-6)
 	bagLabel.Position=UDim2.fromOffset(104+shift,8)
-	local note=bagBar:FindFirstChild("Status") or UIKit.Label(bagBar,"",{Name="Status",Position=UDim2.fromOffset(160,13),Size=UDim2.fromOffset(92,24)})
+	local note=bagBar:FindFirstChild("Status") or UIKit.Label(bagBar,"",{Name="Status",Position=UDim2.fromOffset(160,6),Size=UDim2.fromOffset(92,38),TextScaled=true})
 	note.Text=extra
 	note.TextColor3=if count>=size then rgb(255,156,109) else rgb(135,232,255)
 	local pitch=240/math.max(1,size)
@@ -404,31 +418,82 @@ end
 -- BACKPACK
 ---------------------------------------------------------------------
 do
-	local p = makePanel("Backpack", "Backpack", 640, 430, C.Panel)
-	local info = UIKit.Label(p.Body, "", { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 2), ZIndex = 12 })
-	fit(info, 26)
-	local hint = darkText(p.Body, "Load at the dock end of the right-wing conveyor  •  Display to showcase", { Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 33), TextColor3 = Color3.fromRGB(225, 240, 255), Font = UIKit.BodyFont, ZIndex = 12 })
-	fit(hint, 15)
-	local well = insetWell(p.Body, { Position = UDim2.fromOffset(0, 58), Size = UDim2.new(1, 0, 1, -58), ZIndex = 11 })
+	local p = makePanel("Backpack", "⚓ Tackle Box", 764, 536, C.Blue)
+	local navy = Color3.fromRGB(12, 45, 80)
+	local cyan = Color3.fromRGB(96, 248, 255)
+	local white = Color3.new(1, 1, 1)
+	local function caption(parent: Instance, title: string, pos: UDim2, size: UDim2, color: Color3, max: number)
+		local label = UIKit.Label(parent, title, { Position = pos, Size = size, TextColor3 = color, ZIndex = 15 })
+		fit(label, max)
+		return label
+	end
+	local info = caption(p.Body, "", UDim2.fromOffset(0, 0), UDim2.new(0.64, 0, 0, 38), cyan, 25)
+	info.TextXAlignment = Enum.TextXAlignment.Left
+	local search = Instance.new("TextBox")
+	search.Name = "Search"
+	search.Position = UDim2.new(0.65, 0, 0, 1)
+	search.Size = UDim2.new(0.35, 0, 0, 36)
+	search.Text = ""
+	search.PlaceholderText = "Search fish or rarity"
+	search.ClearTextOnFocus = false
+	search.TextColor3 = navy
+	search.PlaceholderColor3 = Color3.fromRGB(55, 96, 125)
+	search.BackgroundColor3 = white
+	search.Font = UIKit.BodyFont
+	search.TextSize = 17
+	search.ClipsDescendants = true
+	search.ZIndex = 13
+	search.Parent = p.Body
+	UIKit.Corner(search, 12)
+	UIKit.StrokeOn(search, 3, navy).ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+	local well = UIKit.Frame(p.Body, { Position = UDim2.fromOffset(0, 48), Size = UDim2.new(1, 0, 1, -150), BackgroundColor3 = white, ZIndex = 11 })
+	UIKit.Corner(well, 16)
+	UIKit.StrokeOn(well, 4, navy)
 	local scroller = UIKit.Scroller(well, { Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 1, -12), ZIndex = 12 })
-	-- centred empty state
-	local empty = UIKit.Frame(well, { Name = "Empty", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 12 })
-	local bigIcon = UIKit.Label(empty, "🎒", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(110, 110), ZIndex = 13 })
-	fit(bigIcon, 100)
-	local emptyTitle = UIKit.Label(empty, "Empty!", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.fromScale(0.8, 0.14), TextColor3 = Color3.fromRGB(255, 232, 100), ZIndex = 13 })
-	fit(emptyTitle, 40)
-	local emptySub = UIKit.Label(empty, "Equip your rod and click the water.", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.78), Size = UDim2.fromScale(0.9, 0.1), Font = UIKit.BodyFont, ZIndex = 13 })
-	fit(emptySub, 20)
-	local g = Instance.new("UIGridLayout")
-	g.CellSize = UDim2.fromOffset(138, 176)
-	g.CellPadding = UDim2.fromOffset(8, 8)
-	g.SortOrder = Enum.SortOrder.LayoutOrder
-	g.Parent = scroller
+	local empty = darkText(well, "", { Position = UDim2.fromScale(0.05, 0.2), Size = UDim2.fromScale(0.9, 0.6), TextWrapped = true, ZIndex = 13 })
+	fit(empty, 24)
+	local grid = Instance.new("UIGridLayout")
+	grid.CellPadding = UDim2.fromOffset(8, 8)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = scroller
 	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft = UDim.new(0, 4)
-	pad.PaddingTop = UDim.new(0, 4)
+	pad.PaddingLeft = UDim.new(0, 5)
+	pad.PaddingTop = UDim.new(0, 5)
+	pad.PaddingBottom = UDim.new(0, 6)
 	pad.Parent = scroller
+
+	local scale = screen:FindFirstChildOfClass("UIScale")
+	local shadow = screen:FindFirstChild("⚓ Tackle BoxShadow")
+	local function resize()
+		local room = screen.AbsoluteSize / (if scale then scale.Scale else 1)
+		local width = math.min(764, room.X - 62)
+		local height = math.min(536, room.Y - 86)
+		p.Root.Size = UDim2.fromOffset(width, height)
+		if shadow and shadow:IsA("Frame") then
+			shadow.Size = p.Root.Size
+		end
+		local columns = math.clamp(math.floor((width - 56) / 100), 3, 7)
+		grid.FillDirectionMaxCells = columns
+		grid.CellSize = UDim2.fromOffset(math.floor((width - 64) / columns) - 8, if height < 460 then 96 else 106)
+		search.TextSize = if width < 550 then 14 else 17
+	end
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+	if scale then
+		scale:GetPropertyChangedSignal("Scale"):Connect(resize)
+	end
+	resize()
+
+	local detail = insetWell(p.Body, { Position = UDim2.new(0, 0, 1, -91), Size = UDim2.new(1, 0, 0, 65), ZIndex = 12 })
+	local name = caption(detail, "", UDim2.fromOffset(10, 3), UDim2.new(0.66, -14, 0, 29), white, 23)
+	local stats = caption(detail, "", UDim2.fromOffset(10, 33), UDim2.new(0.66, -14, 0, 25), cyan, 19)
+	name.TextXAlignment = Enum.TextXAlignment.Left
+	stats.TextXAlignment = Enum.TextXAlignment.Left
+	caption(p.Body, "⚓  Load your catch at the dock end of the right-wing conveyor", UDim2.new(0, 0, 1, -22), UDim2.new(1, 0, 0, 22), white, 16)
+	local selected = 0
 	local lastSig = ""
+	local strokes: { [number]: UIStroke } = {}
+	local colors: { [number]: Color3 } = {}
 
 	local function freeTank(d: { [string]: any }): string?
 		for _, t in GameConfig.Tanks do
@@ -439,61 +504,101 @@ do
 		return nil
 	end
 
-	refreshers.Backpack = function()
+	local busy = false
+	local actionPos = UDim2.new(0.68, 0, 0, 10)
+	local actionSize = UDim2.new(0.32, -10, 0, 45)
+	local unavailable = caption(detail, "No free tank slots", actionPos, actionSize, white, 17)
+	local display = smallButton(detail, "Display", C.Blue, { Position = actionPos, Size = actionSize }, function()
 		local d = data()
-		if not d then
-			return
+		if busy or not d or not d.backpack[selected] then return end
+		local tank = freeTank(d)
+		local fi = FishLogic.Info(d.backpack[selected].f)
+		if not tank or not fi then return end
+		busy = true
+		if request("Display", { tank = tank, index = selected }) then
+			toast("🐠 " .. fi.Def.Name .. " is swimming in your aquarium!", "success")
 		end
-		local total = 0
-		for _, it in d.backpack do
-			total += FishLogic.BaseValue(it.f, it.w)
+		busy = false
+	end)
+	setZ(display, 16)
+
+	local function choose(index: number)
+		local d = data()
+		if not d then return end
+		if strokes[selected] then
+			strokes[selected].Color = colors[selected]
+			strokes[selected].Thickness = 2
 		end
-		info.Text = string.format("🐟  %d / %d  ·  %s", #d.backpack, d.backpackSize, FishLogic.Money(math.floor(total * d.mult)))
-		scroller.Visible = #d.backpack > 0
-		empty.Visible = #d.backpack == 0
-		local sig = backpackSig(d.backpack) .. tostring(freeTank(d) ~= nil)
+		selected = index
+		local it = d.backpack[index]
+		detail.Visible = it ~= nil
+		if not it then return end
+		local fi = FishLogic.Info(it.f)
+		if not fi then return end
+		strokes[index].Color = navy
+		strokes[index].Thickness = 4
+		name.Text = fi.Def.Name .. "  •  " .. fi.Rarity.Name
+		stats.Text = FishLogic.FormatWeight(it.w) .. "   •   " .. FishLogic.Money(math.floor(FishLogic.BaseValue(it.f, it.w) * d.mult))
+		display.Visible = freeTank(d) ~= nil
+		unavailable.Visible = not display.Visible
+	end
+
+	local function refresh()
+		local d = data()
+		if not d then return end
+		local query = string.lower(search.Text)
+		local sig = backpackSig(d.backpack) .. "|" .. tostring(d.mult) .. "|" .. tostring(d.backpackSize) .. "|" .. query
 		if sig == lastSig then
+			choose(selected)
 			return
 		end
 		lastSig = sig
 		UIKit.Clear(scroller)
-		if #d.backpack == 0 then
-			return
-		end
-		local canDisplay = freeTank(d) ~= nil
+		table.clear(strokes)
+		table.clear(colors)
+		local total, first, highest = 0, 0, -1
 		for i, it in d.backpack do
+			local value = FishLogic.BaseValue(it.f, it.w)
+			total += value
 			local fi = FishLogic.Info(it.f)
-			if fi then
-				local c = card(scroller, { LayoutOrder = -fi.Tier * 1000 + i, ZIndex = 13 })
-				local cardStroke = c:FindFirstChildOfClass("UIStroke") :: UIStroke
-				cardStroke.Color = fi.Rarity.Color
-				cardStroke.Thickness = 4
-				local cg = c:FindFirstChildOfClass("UIGradient")
-				if cg then
-					cg.Color = ColorSequence.new(fi.Rarity.Color:Lerp(Color3.new(1, 1, 1), 0.85), fi.Rarity.Color:Lerp(Color3.new(1, 1, 1), 0.5))
-				end
-				local view = UIKit.Frame(c, { Size = UDim2.new(1, -12, 0, 70), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = fi.Rarity.Color:Lerp(Color3.new(1, 1, 1), 0.6), ZIndex = 14 })
-				UIKit.Corner(view, 8)
-				UIKit.FishView(view, fi.Def, false, { ZIndex = 15 })
-				darkText(c, fi.Def.Name, { Size = UDim2.new(1, -8, 0, 20), Position = UDim2.fromOffset(4, 78), ZIndex = 14 })
-				darkText(c, fi.Rarity.Name, { Size = UDim2.new(1, -8, 0, 16), Position = UDim2.fromOffset(4, 98), TextColor3 = fi.Rarity.Color:Lerp(Color3.new(0, 0, 0), 0.2), ZIndex = 14 })
-				darkText(c, FishLogic.FormatWeight(it.w) .. "  " .. FishLogic.Money(math.floor(FishLogic.BaseValue(it.f, it.w) * d.mult)), { Size = UDim2.new(1, -8, 0, 18), Position = UDim2.fromOffset(4, 115), Font = UIKit.BodyFont, ZIndex = 14 })
-				if canDisplay then
-					local index = i
-					local b = smallButton(c, "🐠 Display", C.Blue, { Size = UDim2.new(1, -16, 0, 32), Position = UDim2.fromOffset(8, 137) }, function()
-						local dd = data()
-						local tank = dd and freeTank(dd)
-						if tank then
-							if request("Display", { tank = tank, index = index }) then
-								toast("🐠 " .. fi.Def.Name .. " is swimming in your aquarium!", "success")
-							end
-						end
-					end)
-					setZ(b, 15)
-				end
+			if not fi or not string.find(string.lower(fi.Def.Name .. " " .. fi.Rarity.Name), query, 1, true) then continue end
+			if fi.Tier > highest then
+				first, highest = i, fi.Tier
 			end
+			local tint = fi.Rarity.Color
+			local tileFrame = UIKit.Frame(scroller, { Name = fi.Def.Name, LayoutOrder = -fi.Tier * 1000 + i, BackgroundColor3 = white, ZIndex = 13 })
+			UIKit.Corner(tileFrame, 13)
+			local stroke = UIKit.StrokeOn(tileFrame, 2, tint)
+			strokes[i], colors[i] = stroke, tint
+			UIKit.Gradient(tileFrame, white, white:Lerp(tint, 0.32))
+			local view = UIKit.Frame(tileFrame, { BackgroundTransparency = 1, Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -26), ZIndex = 14 })
+			UIKit.FishView(view, fi.Def, false, { ZIndex = 14 })
+			-- A trail of foam along the rim of each compartment.
+			for j, diameter in { 8, 5, 3 } do
+				local bubble = UIKit.Frame(tileFrame, { Position = UDim2.fromOffset(5 + j * 3, 4 + (j - 1) * 9), Size = UDim2.fromOffset(diameter, diameter), BackgroundColor3 = white, ZIndex = 15 })
+				UIKit.Corner(bubble, diameter)
+				UIKit.StrokeOn(bubble, 1, Color3.fromRGB(91, 199, 230))
+			end
+			caption(tileFrame, FishLogic.Money(math.floor(value * d.mult)), UDim2.new(0, 3, 1, -26), UDim2.new(1, -6, 0, 23), white, 19)
+			local pick = Instance.new("TextButton")
+			pick.Name = "SelectFish"
+			pick.BackgroundTransparency = 1
+			pick.Text = ""
+			pick.Size = UDim2.fromScale(1, 1)
+			pick.ZIndex = 17
+			pick.Parent = tileFrame
+			pick.Activated:Connect(function() choose(i) end)
 		end
+		info.Text = string.format("🐟  %d / %d   •   %s", #d.backpack, d.backpackSize, FishLogic.Money(math.floor(total * d.mult)))
+		empty.Visible = first == 0
+		empty.Text = if #d.backpack == 0 then "🎣  Equip your rod and tap the water to catch a fish!" else "No matches. Try another fish or rarity."
+		choose(if strokes[selected] then selected else first)
 	end
+	refreshers.Backpack = refresh
+	search:GetPropertyChangedSignal("Text"):Connect(function()
+		scroller.CanvasPosition = Vector2.zero
+		refresh()
+	end)
 end
 
 ---------------------------------------------------------------------
@@ -596,7 +701,9 @@ do
 			table.insert(parts, key .. string.format("%.2f", w))
 		end
 		table.sort(parts)
-		info.Text = string.format("📖 Discovered %d / %d fish  •  %d caught in total", found, #GameConfig.Waters * 8, d.caught)
+		local complete = GameConfig.CompletedWaters(d.index)
+		local percent = GameConfig.IndexBonus * 100
+		info.Text = string.format("📖 %d/%d fish  •  %d/%d waters  •  +%.0f%% permanent rod luck", found, #GameConfig.Waters * 8, complete, #GameConfig.Waters, complete * percent)
 		local sig = table.concat(parts, ",")
 		if sig == lastSig then
 			return
@@ -604,7 +711,21 @@ do
 		lastSig = sig
 		UIKit.Clear(scroller)
 		for wi, w in GameConfig.Waters do
-			UIKit.Label(scroller, w.Emoji .. " " .. w.Name, { LayoutOrder = wi * 10, Size = UDim2.new(1, -12, 0, 28), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 13 })
+			local collected = 0
+			for slot = 1, 8 do
+				if d.index[FishLogic.Key(w.Id, slot)] ~= nil then collected += 1 end
+			end
+			local benefit = if collected == 8 then "✅ +%.0f%% rod luck earned" else "Catch all 8 for +%.0f%% rod luck"
+			local heading = string.format("%s %s  %d/8  •  ", w.Emoji, w.Name, collected) .. string.format(benefit, percent)
+			if collected == #w.Fish - 1 then
+				for slot, species in w.Fish do
+					if not d.index[FishLogic.Key(w.Id, slot)] then
+						heading ..= "  •  Last catch needed: " .. species.Name
+						break
+					end
+				end
+			end
+			UIKit.Label(scroller, heading, { LayoutOrder = wi * 10, Size = UDim2.new(1, -12, 0, 28), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 13 })
 			local rowFrame = UIKit.Frame(scroller, { LayoutOrder = wi * 10 + 1, Size = UDim2.new(1, -12, 0, 104), BackgroundTransparency = 1, ZIndex = 13 })
 			local g = Instance.new("UIGridLayout")
 			g.CellSize = UDim2.fromOffset(72, 100)
@@ -731,20 +852,35 @@ end
 -- REBIRTH
 ---------------------------------------------------------------------
 do
-	local p = makePanel("Rebirth", "Rebirth", 560, 470, C.Purple)
-	local head = UIKit.Label(p.Body, "", { Size = UDim2.new(1, 0, 0, 38), ZIndex = 12 })
-	fit(head, 32)
-	local sub = UIKit.Label(p.Body, "", { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 38), TextColor3 = Color3.fromRGB(255, 232, 100), ZIndex = 12 })
-	fit(sub, 38)
-	local req = UIKit.Frame(p.Body, { Name = "Requirement", Size = UDim2.new(1, 0, 0, 52), Position = UDim2.fromOffset(0, 90), BackgroundColor3 = Color3.fromRGB(25, 30, 65), BackgroundTransparency = 0.25, ZIndex = 12 })
-	UIKit.Corner(req, 12)
-	local reqStroke = UIKit.StrokeOn(req, 3)
-	local reqIcon = UIKit.Label(req, "🔒", { Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(8, 6), ZIndex = 13 })
-	local reqText = UIKit.Label(req, "", { Size = UDim2.new(1, -64, 1, -14), Position = UDim2.fromOffset(56, 7), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 13 })
-	fit(reqText, 24)
-	local keep = UIKit.Label(p.Body, "Resets plot, money, rods and fish  •  keeps your Fish Index", { Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 146), Font = UIKit.BodyFont, TextColor3 = Color3.fromRGB(235, 225, 255), ZIndex = 12 })
-	fit(keep, 15)
-	local well = insetWell(p.Body, { Position = UDim2.fromOffset(0, 170), Size = UDim2.new(1, 0, 0, 174), ZIndex = 11 })
+	local rgb = Color3.fromRGB
+	local foam, gold = rgb(118, 255, 227), rgb(255, 222, 108)
+	local p = makePanel("Rebirth", "Rebirth", 560, 470, { rgb(16, 135, 166), rgb(14, 38, 84) })
+	local sea = UIKit.Frame(p.Body, { Size = UDim2.new(1, 0, 0, 126), ZIndex = 12 })
+	UIKit.Corner(sea, 16)
+	UIKit.Gradient(sea, rgb(20, 84, 132), rgb(8, 33, 72))
+	UIKit.StrokeOn(sea, 2).Color = foam
+	local function line(parent: Instance, title: string, y: number, height: number, tint: Color3)
+		local label = UIKit.Label(parent, title, {
+			Position = UDim2.fromOffset(12, y), Size = UDim2.new(1, -24, 0, height),
+			TextColor3 = tint, ZIndex = 13,
+		})
+		fit(label, height - 2)
+		return label
+	end
+	local head = line(sea, "", 5, 23, foam)
+	local sub = line(sea, "", 29, 36, gold)
+	local track = UIKit.Frame(sea, { Position = UDim2.fromOffset(16, 73), Size = UDim2.new(1, -32, 0, 13), BackgroundColor3 = rgb(4, 20, 47), ZIndex = 13 })
+	UIKit.Corner(track, 7)
+	local fill = UIKit.Frame(track, { Size = UDim2.fromScale(0, 1), ZIndex = 14 })
+	UIKit.Corner(fill, 7)
+	UIKit.Gradient(fill, foam, rgb(25, 197, 230))
+	local reqText = line(sea, "", 92, 26, rgb(255, 255, 255))
+	line(p.Body, "MILESTONES  •  Purchases you can unlock", 131, 22, foam)
+	local well = insetWell(p.Body, { Position = UDim2.fromOffset(0, 158), Size = UDim2.new(1, 0, 0, 110), ZIndex = 11 })
+	local reset = if GameConfig.WaterTravel.KeepOnRebirth then "Plot, cash, rods" else "Plot, cash, rods, waters"
+	line(p.Body, "Resets   •   " .. reset .. " and all fish", 273, 24, gold)
+	line(p.Body, "Fish in your bag, stall and tanks are lost", 298, 22, rgb(255, 255, 255))
+	line(p.Body, if GameConfig.WaterTravel.KeepOnRebirth then "Keep   •   Fish Index and unlocked waters" else "Keep   •   Fish Index", 322, 23, foam)
 	local scroller = UIKit.Scroller(well, { Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 1, -12), ZIndex = 12 })
 	local rlist = Instance.new("UIListLayout")
 	rlist.Padding = UDim.new(0, 6)
@@ -765,11 +901,20 @@ do
 		end
 		local nextMult = 1 + (d.rebirths + 1) * GameConfig.Rebirth.MoneyBonusPerRebirth
 		local ready = GameConfig.RebirthReady(d.buttons)
-		head.Text = string.format("🔄 Rebirths: %d", d.rebirths)
-		sub.Text = string.format("×%s money forever!", tostring(nextMult))
-		reqIcon.Text = if ready then "✅" else "🔒"
-		reqText.Text = if ready then "Fishing business ready!" else "Build the pier, get Bamboo & River"
-		reqStroke.Color = if ready then Color3.fromRGB(90, 220, 100) else Color3.fromRGB(255, 190, 60)
+		local done, missing = 0, ""
+		for _, id in GameConfig.BusinessGoals do
+			if d.buttons[id] then
+				done += 1
+			elseif missing == "" then
+				local def = GameConfig.ButtonById[id]
+				missing = if def then offerName(def) else id
+			end
+		end
+		local total = #GameConfig.BusinessGoals
+		fill.Size = UDim2.fromScale(done / math.max(1, total), 1)
+		head.Text = string.format("⚓  REBIRTH %d   •   PERMANENT MONEY BONUS", d.rebirths)
+		sub.Text = string.format("Now ×%s    →    Next ×%s", tostring(1 + d.rebirths * GameConfig.Rebirth.MoneyBonusPerRebirth), tostring(nextMult))
+		reqText.Text = string.format("%d/%d   •   %s", done, total, if ready then "Ready to rebirth!" else "Still needed: " .. missing)
 		l.Text = if ready then "REBIRTH!" else "🔒 LOCKED"
 		UIKit.SetButtonColor(b, if ready then C.Yellow else lockedColor)
 		-- reward rows: what each rebirth milestone unlocks (rebirth-only buttons on your plot)
@@ -791,8 +936,13 @@ do
 			end
 		end
 		table.sort(levels)
+		local upcoming = true
 		for i, lv in levels do
 			local got = d.rebirths >= lv
+			local nextGoal = upcoming and not got
+			if nextGoal then
+				upcoming = false
+			end
 			local row = card(scroller, { LayoutOrder = i, Size = UDim2.new(1, -10, 0, 46), ZIndex = 13 })
 			local rg = row:FindFirstChildOfClass("UIGradient")
 			if rg then
@@ -807,8 +957,8 @@ do
 			fit(chipText, 22)
 			local names = darkText(row, table.concat(byLevel[lv], ", "), { Size = UDim2.new(1, -112, 1, -10), Position = UDim2.fromOffset(62, 5), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, ZIndex = 14 })
 			fit(names, 20, 9)
-			local badge = UIKit.Label(row, if got then "✅" else "🔒", { AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(36, 36), Position = UDim2.new(1, -8, 0.5, 0), ZIndex = 14 })
-			fit(badge, 32)
+			local badge = UIKit.Label(row, if got then "✓" else if nextGoal then "NEXT" else "🔒", { AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(46, 32), Position = UDim2.new(1, -4, 0.5, 0), TextColor3 = if nextGoal then gold else foam, ZIndex = 14 })
+			fit(badge, if nextGoal then 16 else 26)
 		end
 	end
 end
@@ -843,7 +993,7 @@ rewardEvent.OnClientEvent:Connect(function(amount: number, reason: string)
 	if amount <= 0 then
 		return
 	end
-	local quiet = reason == "Aquarium"
+	local quiet = reason == "Aquarium" or reason == "Conveyor sold a fish" or reason:match("^Sold %d+ fish") ~= nil
 	local pop = UIKit.Label(screen, "+" .. FishLogic.Money(math.floor(amount)) .. (if reason ~= "" and not quiet then "  " .. conveyorText(reason) else ""), {
 		AnchorPoint = Vector2.new(0, 0.5),
 		Size = UDim2.fromOffset(if quiet then 160 else 300, if quiet then 24 else 34),
@@ -954,7 +1104,10 @@ effectEvent.OnClientEvent:Connect(function(kind: string, arg: any)
 		local def = GameConfig.ButtonById[arg]
 		if arg == "SellStand" then
 			firstLoad = true
-			toast("Conveyor ready! Catch a fish, then load it at the dock end on the right wing.", "success")
+			toast("Catch a fish, then use Load Fish at the right conveyor’s pier end.", "success")
+		elseif arg == "CrewHire" then
+			firstLoad = false
+			toast(string.format("Crew hired! Up to %d fish every %ds.", GameConfig.Crew.Batch, GameConfig.Crew.Cycle), "success")
 		elseif arg == "BeltAuto" then
 			toast("Auto Feed unlocked • Turn it on when you want it", "success")
 		elseif def then
@@ -964,10 +1117,7 @@ effectEvent.OnClientEvent:Connect(function(kind: string, arg: any)
 	elseif kind == "Claimed" then
 		UIKit.Play("Rare", 0.5)
 		toast("🏝️ This plot is yours! Step on Clear Debris • FREE", "success")
-	elseif kind == "Sell" then
-		UIKit.Play("Coin", 0.7, 1.1)
-	elseif kind == "CustomerBuy" then
-		UIKit.Play("Coin", 0.6, 1.25)
+	elseif kind == "Sell" or kind == "CustomerBuy" then
 		UIKit.Pop(moneyPill, 1.12, 0.25)
 	elseif kind == "Stocked" then
 		firstLoad = false
@@ -1013,34 +1163,45 @@ task.spawn(function()
 				if not tag then
 					tag = Instance.new("BillboardGui")
 					tag.Name = "Offer"
-					tag.Size = UDim2.fromOffset(148,68)
-					tag.MaxDistance = 88
+					tag.Adornee = pad
 					tag.AlwaysOnTop = true
-					tag.StudsOffsetWorldSpace = Vector3.new(0,5,0)
+					-- Pin the bottom center to the pad so zoom and wrapping cannot move the tip.
+					tag.SizeOffset = Vector2.new(0, 0.5)
 					local label = Instance.new("TextLabel")
 					label.Name = "Price"
 					label.BackgroundTransparency = 1
 					label.Font = Enum.Font.FredokaOne
-					label.Size = UDim2.fromScale(1,1)
+					label.Size = UDim2.new(1,0,0,72)
 					label.TextSize = 17
 					label.TextWrapped = true
 					local stroke = Instance.new("UIStroke")
 					stroke.Thickness = 2
 					stroke.Parent = label
 					label.Parent = tag
+					local arrow = label:Clone()
+					arrow.Name = "Arrow"
+					arrow.Position = UDim2.fromOffset(0,72)
+					arrow.Size = UDim2.new(1,0,0,32)
+					arrow.TextWrapped = false
+					arrow.TextSize = 28
+					arrow.Text = "▼"
+					arrow.Parent = tag
 					tag.Parent = pad
 				end
 				local price = tag:FindFirstChild("Price") :: TextLabel
 				local ready = d.money >= def.Cost
-				local selected = id == nextId and (not firstLoad or not d.buttons.SellStand)
+				local selected = id == nextId and not d.buttons[id]
 				tag.MaxDistance = if selected then 185 else 52
-				tag.Size = UDim2.fromOffset(168,72)
-				tag.StudsOffsetWorldSpace = Vector3.new(0,if selected then 8 else 5,0)
+				tag.Size = UDim2.fromOffset(168,if selected then 104 else 72)
+				tag.StudsOffsetWorldSpace = Vector3.new(0,if selected then 0.65 else 1.5,0)
+				local arrow = tag:FindFirstChild("Arrow") :: TextLabel
+				arrow.Visible = selected
 				local color = if not ready then Color3.fromRGB(255,116,100) elseif selected then Color3.fromRGB(100,246,255) else Color3.fromRGB(102,255,104)
 				price.TextColor3 = color
+				arrow.TextColor3 = color
 				local cost = if def.Cost == 0 then "FREE" else FishLogic.Money(def.Cost)
 				local hint = if id=="SellStand" then "Right workshop wing" elseif id=="BeltAuto" then "Optional • opt in" elseif id=="Kit_Counter" or id=="Kit_Shelf" or id=="Kit_ShipWheel" then conveyorText(def.Desc or "") else ""
-				price.Text = offerName(def) .. "\n" .. (if selected then "▼ NEXT • " else "") .. cost .. (if hint~="" then "\n"..hint else "")
+				price.Text = offerName(def) .. "\n" .. (if selected then "NEXT • " else "") .. cost .. (if hint~="" then "\n"..hint else "")
 
 
 
@@ -1050,21 +1211,49 @@ task.spawn(function()
 	end
 end)
 
+local function automation(d, queued)
+	local plots = workspace:FindFirstChild("Plots")
+	if d.plot == 0 or not plots or not d.buttons.SellStand then return "", nil end
+	for _, plot in plots:GetChildren() do
+		if plot:GetAttribute("OwnerId") ~= player.UserId then continue end
+		local built = plot:FindFirstChild("Built")
+		local unit = built and built:FindFirstChild("BeltAuto")
+		local prompt = unit and unit:FindFirstChild("AutoPrompt", true)
+		local feed = nil
+		if prompt and prompt:IsA("ProximityPrompt") then
+			if prompt.ObjectText == "Auto-feed ON" then feed = true
+			elseif prompt.ObjectText == "Auto-feed OFF" then feed = false end
+		end
+		if plot:GetAttribute("CrewActive") then
+			local cc, crew = GameConfig.Customers, GameConfig.Crew
+			local limit = if d.buttons.Kit_Shelf then cc.ShelfSize else cc.StandSize
+			if d.buttons.CrewCrate then limit += crew.ExtraCapacity end
+			return if queued >= limit - crew.Reserve then "Crew waits" else "Crew ON", feed
+		end
+		return if d.buttons.CrewHire then "Crew idle" else "", feed
+	end
+	return "", nil
+end
+
+local lastStatus, lastFeed
 local function refreshHud()
 	local d = data()
 	if not d then
 		return
 	end
 	setMoney(d.money)
-	local luckText = string.format("🍀 %sx luck  •  💰 x%s", tostring(math.floor(d.luck * 100 + 0.5) / 100), tostring(math.floor(d.mult * 100 + 0.5) / 100))
-	statLabel.Text = luckText
+	luckValue.Text=tostring(math.round(d.luck*100)/100).."×"
+	cashValue.Text=tostring(math.round(d.mult*100)/100).."×"
 	local count, size = #d.backpack, d.backpackSize
 	local queued = tonumber(d.stall) or 0
 	local hasBelt = d.buttons.SellStand == true
-	if queued > 0 or d.autoFeed == true then
+	local crew = d.buttons.CrewHire == true
+	local status, feed = automation(d, queued)
+	lastStatus, lastFeed = status, feed
+	if queued > 0 or feed or crew then
 		firstLoad = false
 	end
-	refreshTrail(count,size,queued,hasBelt)
+	refreshTrail(count,size,queued,hasBelt,status)
 	badges.Backpack.Visible = count >= size
 	badges.Rebirth.Visible = GameConfig.RebirthReady(d.buttons)
 	-- next goal
@@ -1072,7 +1261,15 @@ local function refreshHud()
 	local b = nextId and GameConfig.ButtonById[nextId]
 	if d.plot == 0 then
 		goal.Text = "Walk onto a free 128 × 128 plot to claim it"
-	elseif hasBelt and (firstLoad or count >= size or (count > 0 and b and d.money < b.Cost)) and not d.autoFeed then
+	elseif hasBelt and nextId == "CrewHire" and b then
+		local action = if d.money >= b.Cost then "Step on ▼ Hire Dock Crew"
+			elseif queued > 0 then "Selling " .. queued .. " fish"
+			elseif count == 0 then "Catch a fish at the pier"
+			elseif feed then "Auto-loading fish"
+			else "Load Fish • Right conveyor, pier end"
+		goal.Text = if d.money >= b.Cost then action .. " • " .. FishLogic.Money(b.Cost)
+			else string.format("%s • Crew %s/%s", action, FishLogic.Money(d.money), FishLogic.Money(b.Cost))
+	elseif hasBelt and nextId ~= "CrewHire" and nextId ~= "CrewCrate" and (firstLoad or count >= size or (count > 0 and not crew and b and d.money < b.Cost)) and not feed then
 		goal.Text = if count == 0 then "Catch a fish at the pier • Then load the conveyor" else "Load the conveyor • Dock end, right workshop wing"
 	elseif b then
 		local ready = d.money >= b.Cost
@@ -1090,6 +1287,9 @@ local function refreshHud()
 			goal.Text = "🏠 More coming soon"
 		end
 	end
+	if feed ~= nil then
+		goal.Text ..= if feed then " • Auto-feed ON" else " • Auto-feed OFF"
+	end
 	if openName and refreshers[openName] then
 		refreshers[openName]()
 	end
@@ -1098,6 +1298,18 @@ ClientState.Changed:Connect(refreshHud)
 if data() then
 	refreshHud()
 end
+
+-- Prompt and plot attributes can replicate without a player data sync.
+task.spawn(function()
+	while script.Parent do
+		task.wait(1)
+		local d = data()
+		if d and (d.buttons.CrewHire or d.buttons.BeltAuto) then
+			local status, feed = automation(d, tonumber(d.stall) or 0)
+			if status ~= lastStatus or feed ~= lastFeed then refreshHud() end
+		end
+	end
+end)
 
 -- Potion countdown (ticks locally between syncs)
 task.spawn(function()

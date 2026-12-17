@@ -279,6 +279,8 @@ task.spawn(function()
 		guidedTarget=nil
 		guide.Parent=nil
 		hint.Visible=false
+		local hud = screen.Parent and screen.Parent:FindFirstChild("GameUI")
+		if hud and hud:GetAttribute("PanelOpen") then continue end
 		if not profile or (profile.plot or 0)==0 or state~="idle" or CatchCinematic.Busy() then continue end
 		if (profile.caught or 0)>0 then
 			if profile.caught==1 and #profile.backpack>0 and profile.buttons.SellStand then
@@ -556,6 +558,30 @@ fishingEvent.OnClientEvent:Connect(function(kind: string, data: { [string]: any 
 			local spot = if realBite then lastBobberPos else nearestWater()
 			lastBiteId = nil
 			CatchCinematic.PlayLocal(caughtInfo, data, spot, realBite)
+			if data.isNew and ClientState.Data then
+				local water = caughtInfo.Water
+				local index = ClientState.Data.index
+				local found = 0
+				for slot in water.Fish do
+					-- The catch event can arrive before the personal index update.
+					if slot == caughtInfo.Slot or index[water.Id .. "_" .. slot] then
+						found += 1
+					end
+				end
+				-- The server already sends the completion toast.
+				if found < #water.Fish then
+					local message = string.format("%s index %d/%d\nComplete for +%.0f%% permanent rod luck",
+						water.Name, found, #water.Fish, GameConfig.IndexBonus * 100)
+					local notice = UIKit.Label(screen, message, {
+						Name = "IndexProgress", AnchorPoint = Vector2.new(0.5, 0),
+						Position = UDim2.fromScale(0.5, 0.15), Size = UDim2.new(0.8, 0, 0, 50),
+						TextColor3 = Color3.fromRGB(155, 255, 202), ZIndex = 40, Active = false,
+					})
+					task.delay(3, function()
+						notice:Destroy()
+					end)
+				end
+			end
 			if caughtInfo.Tier >= 5 then
 				-- Legendary/Mythic: cheer once the cinematic has fully finished (never during it)
 				task.spawn(function()

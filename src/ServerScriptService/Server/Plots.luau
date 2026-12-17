@@ -327,6 +327,10 @@ local function replacedSet(d: any): { [string]: boolean }
 end
 
 local function buildPiece(player: Player, buttonId: string, animate: boolean)
+	if buttonId == "Blaster" then
+		require(script.Parent.Combat).SyncBlaster(player)
+		return
+	end
 	local plot = plotOf[player]
 	if not plot then
 		return
@@ -349,7 +353,7 @@ local function buildPiece(player: Player, buttonId: string, animate: boolean)
 						end
 					end
 				end
-				piece:PivotTo(piece:GetPivot() + Vector3.new(0,20.25*TycoonBuilder.HouseScale,0))
+				piece:PivotTo(piece:GetPivot() + Vector3.new(0,18,0))
 			end
 		end
 		for _,key in {"Kit_Gable","Kit_RoofLeft","Kit_RoofRight","Kit_Chimney","Kit_FishSign"} do
@@ -392,6 +396,7 @@ end
 
 -- Rebuilds everything the player owns on their plot (claim / rebirth / VIP change).
 function Plots.Rebuild(player: Player)
+	require(script.Parent.Combat).SyncBlaster(player)
 	local plot = plotOf[player]
 	local d = Data.Get(player)
 	if not plot or not d then
