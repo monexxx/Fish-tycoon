@@ -447,6 +447,7 @@ end
 
 -- Owner order (14 Dec): only Blender-made pieces stay. These plain-box upgrades are hidden until they are modelled.
 local HIDDEN_IDS = {
+	"Kit_LifeRing", -- Retired. Preserve existing purchase records.
 	"Cabin", "FishCooler", "SmallAquarium", "CabinPorch", "Fence", "BeachHouse", "BigAquarium", "SunDeck", "LoungeChairs",
 	"StringLights", "Villa", "GiantAquarium", "InfinityPool", "PalmGarden", "CrystalAquarium", "Mansion", "GrandDock",
 	"Fountain", "MansionGate", "Lighthouse", "BaitBucket", "RodRack", "Lantern",
@@ -729,6 +730,7 @@ end
 
 -- Only the foundation and fishing business advance tiers. Home upgrades stay available.
 function GameConfig.IsOptional(id: string): boolean
+	if id == "Blaster" then return true end
 	return id=="CrewHire" or id=="CrewCrate" or id:sub(1,4)=="Belt" or id:sub(1,4) == "Kit_" and id ~= "Kit_Deck" and id ~= "Kit_Pier" and id ~= "Kit_Stairs"
 end
 for _, piece in KIT_BUTTON_DEFS do piece.Core = not GameConfig.IsOptional(piece.Id) end
@@ -757,6 +759,7 @@ function GameConfig.VisibleButtons(bought: {[string]: boolean}, rebirths: number
 		end
 	end
 	if bought.CrewHire and not bought.CrewCrate then table.insert(out,GameConfig.ButtonById.CrewCrate) end
+	if bought.BeltMotor and not bought.Blaster then table.insert(out, GameConfig.ButtonById.Blaster) end
 	if choices[1] then table.insert(out,choices[1]) end
 	-- Each structural step needs the preceding work, including all walls before roof work.
 	local shell = {"WallFront","WallLeft","WallBack","WallRight","Door","Gable","RoofLeft","RoofRight","PorchRoof"}
@@ -779,7 +782,7 @@ function GameConfig.VisibleButtons(bought: {[string]: boolean}, rebirths: number
 	end
 	-- Furnishings only after the floor and walls. Roof fixtures need the complete shell.
 	if GameConfig.WallsReady(bought) then
-		for _, name in {"Counter","Shelf","ShipWheel","Rug","Window1","Window2","Window3","Window4","Barrels","Railings","PierRailings","PierLights","LifeRing","Chimney","Lanterns","FishSign"} do
+		for _, name in {"Counter","Shelf","ShipWheel","Rug","Window1","Window2","Window3","Window4","Barrels","Railings","PierRailings","PierLights","Chimney","Lanterns","FishSign"} do
 			local id = "Kit_" .. name
 			if not bought[id] then
 				if complete or (name ~= "Chimney" and name ~= "Lanterns" and name ~= "FishSign") then
@@ -854,14 +857,15 @@ end
 
 -- Kept outside the original migration list so legacy saves still build in order.
 for _,offer in {
-	{Id="CrewHire",Name="Hire Dock Crew",Cost=25,Desc="4 fish delivered every 12s",Kind="Piece",Tier=1},
-	{Id="CrewCrate",Name="Cargo Crates",Cost=80,Desc="8 fish per trip +20 storage",Kind="Piece",Tier=1},
-	{Id="BeltMotor",Name="Turbo Motor",Cost=35,Desc="Feed twice as fast",Kind="Piece",Tier=1},
+	{Id="CrewHire",Name="Hire Dock Crew",Cost=25,Desc=("%d fish delivered every %gs"):format(GameConfig.Crew.Batch, GameConfig.Crew.Cycle),Kind="Piece",Tier=1},
+	{Id="CrewCrate",Name="Cargo Crates",Cost=80,Desc=("%d → %d fish · +%d slots"):format(GameConfig.Crew.Batch, GameConfig.Crew.LargeBatch, GameConfig.Crew.ExtraCapacity),Kind="Piece",Tier=1},
+	{Id="BeltMotor",Name="Turbo Motor",Cost=35,Desc=("Feed every %gs → %gs"):format(GameConfig.Customers.Interval, GameConfig.Customers.FastInterval),Kind="Piece",Tier=1},
 	{Id="BeltIce",Name="Ice Tunnel",Cost=115,Desc="+25% fresh fish value",Kind="Piece",Tier=1},
-	{Id="BeltAuto",Name="Auto Loader",Cost=600,Desc="Toggle automatic loading",Kind="Piece",Tier=1},
+	{Id="BeltAuto",Name="Auto Loader",Cost=600,Desc=("Load bag every %gs when on"):format(GameConfig.Customers.AutoSeconds),Kind="Piece",Tier=1},
 	{Id="Kit_Supports", Name="Loft Beams", Cost=350, Desc="Support the next floor", Kind="Piece", Tier=1},
 	{Id="Kit_Loft", Name="Floor 2 + Stairs", Cost=750, Desc="Open the upper floor", Kind="Piece", Tier=1},
 	{Id="Kit_DryingRack", Name="Drying Rack +20%", Cost=500, Desc="Earn 20% more per shipment", Kind="Piece", Tier=1},
+	{Id="Blaster",Name="Arcade Blaster",Cost=250,Desc="Adds a blaster to your hotbar until rebirth.",Kind="Piece",Tier=1},
 	{Id="Kit_LoftTrim", Name="Loft Shutters", Cost=450, Desc="Finish the loft windows", Kind="Piece", Tier=1}
 } do table.insert(GameConfig.Buttons,offer :: ButtonDef) end
 GameConfig.ButtonById = {} :: { [string]: ButtonDef }

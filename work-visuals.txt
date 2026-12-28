@@ -1,0 +1,87 @@
+-- Call after animate's weld loop. Customers rolls the fish onto its side.
+local function dressCargo(fish: Model, stage: string)
+	local root = fish.PrimaryPart
+	if not root or (stage ~= "Ice" and stage ~= "Pack" and stage ~= "Dry") then return end
+	local old = fish:FindFirstChild("CargoVisuals")
+	if old then
+		if old:GetAttribute("Stage") == stage then return end
+		old:Destroy()
+	end
+
+	-- Measure only the fish. Undo the roll to work in tray coordinates (+Y up).
+	local box, size = fish:GetBoundingBox()
+	local frame = box * CFrame.Angles(0, 0, -math.pi/2)
+	local w, h, l = size.Y + .14, size.X, size.Z + .12
+	local bottom = -h/2
+	local group = Instance.new("Folder")
+	group.Name = "CargoVisuals"
+	group:SetAttribute("Stage", stage)
+	local v, rgb = Vector3.new, Color3.fromRGB
+	local white, aqua = rgb(245,255,255), rgb(107,222,255)
+	local navy, teal, coral = rgb(17,52,79), rgb(0,153,155), rgb(255,87,63)
+	local function piece(name: string, dimensions: Vector3, offset: CFrame, color: Color3)
+		local p = Instance.new("Part")
+		p.Name, p.Size, p.CFrame = name, dimensions, frame * offset
+		p.Color, p.Material = color, Enum.Material.SmoothPlastic
+		p.Anchored, p.Massless = false, true
+		p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0, weld.Part1 = root, p
+		weld.Parent = p
+		p.Parent = group
+		return p
+	end
+
+	if stage == "Ice" then
+		local body = frame:ToObjectSpace(root.CFrame) * CFrame.Angles(0,0,-math.pi/2)
+		local frost = piece("Frost", v(root.Size.Y,root.Size.X,root.Size.Z)*1.04, body, aqua)
+		frost.Shape, frost.Transparency = Enum.PartType.Ball, .62
+		for i = 1, 6 do
+			local side = if i%2 == 0 then 1 else -1
+			local base = body * CFrame.new(side*root.Size.Y*.24,root.Size.X*.35,(i-3.5)*root.Size.Z*.11)
+			local r = .062 + (i%3)*.012
+			for j = 0, 1 do
+				local tilt = CFrame.Angles(.18*i, .63*i, side*(j-.3))
+				local chip = piece("Crystal", v(r,r*(1.55-j*.5),r),
+					base * CFrame.new(j*side*r,.025,0) * tilt, if j == 0 then aqua else white)
+				chip.Material, chip.Transparency = Enum.Material.Ice, .2
+			end
+		end
+	else
+		local dry = stage == "Dry"
+		local band = if dry then navy else teal
+		local rim = math.clamp(h*.38,.10,.19)
+		piece("Tray",v(w,.045,l),CFrame.new(0,bottom,0),navy)
+		piece("Liner",v(w-.06,.025,l-.06),CFrame.new(0,bottom+.03,0),white)
+		local z, top = l*.075, h/2+.035
+		for _, sign in {-1,1} do
+			local x = sign*(w-.045)/2
+			piece("Lip",v(.045,rim,l),CFrame.new(x,bottom+rim/2,0),teal)
+			piece("End",v(w-.09,rim,.045),CFrame.new(0,bottom+rim/2,sign*(l-.045)/2),white)
+			piece("Wrap",v(.026,h+.06,.26),CFrame.new(sign*w/2,0,z),band)
+		end
+		piece("Sleeve",v(w+.026,.03,.26),CFrame.new(0,top,z),band)
+		piece("Fold",v(w+.026,.025,.26),CFrame.new(0,bottom-.03,z),band)
+		local function disc(name: string, diameter: number, rise: number, color: Color3)
+			local p = piece(name,v(.022,diameter,diameter),
+				CFrame.new(0,top+rise,z)*CFrame.Angles(0,0,math.pi/2),color)
+			p.Shape = Enum.PartType.Cylinder
+			return p
+		end
+		local gold = rgb(255,190,41)
+		local seal = disc("Sticker",.32,.026,if dry then gold else white)
+		if dry then seal.Material = Enum.Material.Metal end
+		disc("Inset",.255,.046,if dry then rgb(132,63,16) else coral)
+		local mark = CFrame.new(0,top+.066,z)
+		if dry then
+			for i = 0, 1 do
+				local stamp = piece("GoldStamp",v(.139,.021,.139),mark*CFrame.Angles(0,i*math.pi/4,0),gold)
+				stamp.Material = Enum.Material.Metal
+			end
+		else
+			piece("FishEmblem",v(.145,.024,.083),mark*CFrame.new(-.022,0,0),white).Shape = Enum.PartType.Ball
+			piece("Tail",v(.063,.021,.063),mark*CFrame.new(.07,0,0)*CFrame.Angles(0,math.pi/4,0),white)
+		end
+	end
+	group.Parent = fish
+end

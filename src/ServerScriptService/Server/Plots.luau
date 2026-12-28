@@ -327,6 +327,10 @@ local function replacedSet(d: any): { [string]: boolean }
 end
 
 local function buildPiece(player: Player, buttonId: string, animate: boolean)
+	if buttonId == "Blaster" then
+		require(script.Parent.Combat).SyncBlaster(player)
+		return
+	end
 	local plot = plotOf[player]
 	if not plot then
 		return
@@ -392,6 +396,7 @@ end
 
 -- Rebuilds everything the player owns on their plot (claim / rebirth / VIP change).
 function Plots.Rebuild(player: Player)
+	require(script.Parent.Combat).SyncBlaster(player)
 	local plot = plotOf[player]
 	local d = Data.Get(player)
 	if not plot or not d then

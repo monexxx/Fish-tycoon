@@ -1,5 +1,5 @@
 --!strict
--- Combat: the Blaster (everyone gets one, server-checked hits) and Capture the Flag
+-- Combat: the tycoon Blaster and Capture the Flag
 -- (grab the flag in the middle of the island, run it to your own plot = +30% money boost).
 
 local Players = game:GetService("Players")
@@ -44,6 +44,7 @@ end
 local function makeBlaster(): Tool
 	local tool = Instance.new("Tool")
 	tool.Name = "Blaster"
+	tool.TextureId = "rbxassetid://98492410212531"
 	tool.CanBeDropped = false
 	tool.ToolTip = "Shoot other players!"
 	tool:SetAttribute("Blaster", true)
@@ -64,8 +65,19 @@ local function makeBlaster(): Tool
 	return tool
 end
 
-local function giveBlaster(player: Player)
+function Combat.SyncBlaster(player: Player)
+	local d = Data.Get(player)
 	local backpack = player:FindFirstChild("Backpack")
+	if not d or not d.buttons.Blaster then
+		for _, container in {backpack, player.Character} do
+			if container then
+				for _, item in container:GetChildren() do
+					if item:IsA("Tool") and item:GetAttribute("Blaster") then item:Destroy() end
+				end
+			end
+		end
+		return
+	end
 	if not backpack or backpack:FindFirstChild("Blaster") then
 		return
 	end
@@ -409,7 +421,7 @@ function Combat.Start()
 		ff.Visible = true
 		ff.Parent = char
 		Debris:AddItem(ff, BL.SpawnShield)
-		task.defer(giveBlaster, player)
+		task.defer(Combat.SyncBlaster, player)
 		local hum = char:WaitForChild("Humanoid") :: Humanoid
 		hum.Died:Connect(function()
 			local info = lastAttacker[hum]
@@ -421,6 +433,9 @@ function Combat.Start()
 		end)
 	end
 	local function onPlayer(player: Player)
+		player.ChildAdded:Connect(function(child)
+			if child:IsA("Backpack") then task.defer(Combat.SyncBlaster, player) end
+		end)
 		player.CharacterAdded:Connect(function(char)
 			onCharacter(player, char)
 		end)
